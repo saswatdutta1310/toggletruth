@@ -53,7 +53,7 @@ the same point about statistically significant but trivial results.[3]
 ## Implemented after the report
 
 The first repro was more serious than a missing metric: upstream's `ResultsSummary`
-stores variants as a name-keyed map inside `metrics[0].variants` with `sum_squares`,
+stores variants as a name-keyed map inside the first metric's `variants` field with `sum_squares`,
 while the adapter expected an array of `variants`. A real Flagsmith instance would have
 been rejected as "unsupported payload". The adapter now accepts the authoritative
 shape, and reads upstream's `srm_p_value` as a cross-check: if Flagsmith reports SRM but
