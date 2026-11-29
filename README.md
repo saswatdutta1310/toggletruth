@@ -8,7 +8,8 @@ experiment results from **your** self-hosted Flagsmith, recomputes the statistic
 independently, and returns a verdict you can put in a CI gate.
 
 Submitting to Toggle Wars? See [SUBMISSION.md](SUBMISSION.md) for the required action,
-demo script and submission checklist.
+demo script and submission checklist. For the multi-track decision and the resource
+research behind it, see [docs/MULTI-TRACK-STRATEGY.md](docs/MULTI-TRACK-STRATEGY.md).
 
 ## What it does
 
@@ -35,7 +36,7 @@ Install from source (the npm package is not published yet):
 git clone https://github.com/saswatdutta1310/toggletruth.git
 cd toggletruth
 npm install
-npm run check       # typecheck, build, 31 tests
+npm run check       # typecheck, build, 35 tests
 npm link
 ```
 
@@ -67,6 +68,11 @@ Results older than 24 hours, or results whose last refresh failed, are reported 
 INCONCLUSIVE. Use `--max-age-hours N` to change the threshold. Upstream wraps results
 as `{"results": {"payload": ...}}`; the tool unwraps that shape before auditing.
 
+The verdict mirrors Flagsmith's own thresholds: SRM is only judged once there are at
+least 100 identities, a small number of quarantined identities is reported rather than
+treated as fatal, and experiments below 50 identities or 5 conversions per arm show
+`Collecting data` instead of a verdict.
+
 ```
 VERDICT: INVALID
 flag: invite_cta  as of 2026-11-27T18:00:00Z
@@ -95,8 +101,19 @@ toggletruth exposures --environment <key> --experiment 7
 ```
 
 Reports new identities per variant, quarantined identities and time buckets from
-Flagsmith's `ExposuresSummary`. A nonzero excluded count means identities saw more
-than one variant — `check` classifies that as INVALID.
+Flagsmith's `ExposuresSummary`. Excluded identities saw more than one variant; a small
+share is normal, while a growing share makes `check` return INVALID.
+
+### Approval-gated proposal (Track 02)
+
+```bash
+toggletruth propose --request "Test two pricing headlines on the pricing page"
+toggletruth propose --request "..." --approve
+```
+
+Turns a feature request into a concrete flag, metric, rollout and CLI steps. Without
+`--approve` it prints `APPROVAL REQUIRED`; only after a human reviews and passes the
+flag does it print `APPROVED`. Nothing is executed or written by the tool.
 
 ### Configured weights
 
