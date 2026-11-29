@@ -38,7 +38,7 @@ export function createApp({
       if (request.method === "GET" && url.pathname === "/") {
         const client = await createClient(visitor);
         // Evaluating the experiment flag records the exposure.
-        const flag = client.getExperimentFlag(flagName);
+        const flag = await client.getExperimentFlag(flagName);
         const variant = String(flag.variant ?? "control");
         const label =
           variant === "outcome_first"

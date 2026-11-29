@@ -55,6 +55,21 @@ test("GET / renders the variation and identifies the visitor", async () => {
   });
 });
 
+test("GET / awaits an async flag client before rendering", async () => {
+  const asyncClient = {
+    async getExperimentFlag() {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return { variant: "outcome_first" };
+    },
+    async flushEvents() {},
+  };
+  await withServer(async () => asyncClient, async (base) => {
+    const body = await (await fetch(`${base}/?v=visitor_a`)).text();
+    assert.match(body, /Get everyone(?:&#39;|')s times/);
+    assert.doesNotMatch(body, /Copy invite link/);
+  });
+});
+
 test("the same visitor gets the same variation on repeat visits", async () => {
   const fake = fakeFlagsmith();
   await withServer(fake.createClient, async (base) => {
