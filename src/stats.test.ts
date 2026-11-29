@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   compareToControl,
+  expectedLoss,
   normalCdf,
   srmPValue,
   variance,
@@ -22,6 +23,22 @@ test("compareToControl reproduces the upstream lift, interval and chance to win"
   assert.ok(Math.abs(result.ciHigh - 0.7657811274861668) < 1e-9);
   // A&S 7.1.26 has a documented ~1.5e-7 maximum error; 1e-6 is the honest contract.
   assert.ok(Math.abs(result.chanceToWin - 0.8965925749503911) < 1e-6);
+});
+
+test("expectedLoss quantifies the cost of shipping a favourite", () => {
+  const loss = expectedLoss(control, treatment);
+  assert.ok(loss !== null);
+  assert.ok(Math.abs(loss - 0.011714526146) < 1e-6);
+});
+
+test("expectedLoss is undefined when no inference is possible", () => {
+  assert.equal(
+    expectedLoss(
+      { n: 10, sum: 0, sumSquares: 0 },
+      { n: 10, sum: 5, sumSquares: 5 },
+    ),
+    null,
+  );
 });
 
 test("compareToControl is undefined when control has no positive mean", () => {

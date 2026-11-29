@@ -20,6 +20,11 @@ export function renderText(result: AuditResult): string {
     lines.push(
       `  chance to win             : ${(result.inference.chanceToWin * 100).toFixed(1)}%`,
     );
+    if (typeof result.expectedLoss === "number") {
+      lines.push(
+        `  expected loss if shipped  : ${(result.expectedLoss * 100).toFixed(2)}% of lift`,
+      );
+    }
   }
   lines.push("");
   for (const reason of result.reasons) {

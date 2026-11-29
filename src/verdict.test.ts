@@ -84,6 +84,19 @@ test("a value metric with a small sum is not mistaken for low conversions", () =
   assert.ok(!result.reasons.some((reason) => reason.includes("Collecting data")));
 });
 
+test("expected loss is reported alongside the verdict", () => {
+  const result = audit(fixedExperiment);
+  assert.ok(result.inference);
+  assert.ok(typeof result.expectedLoss === "number");
+  assert.ok(result.expectedLoss >= 0);
+});
+
+test("a lift below the shipping threshold is reported as inconclusive", () => {
+  const result = audit({ ...fixedExperiment, minLift: 0.5 });
+  assert.equal(result.verdict, "INCONCLUSIVE");
+  assert.match(result.reasons.join(" "), /shipping threshold/);
+});
+
 test("a growing quarantined share invalidates an otherwise clean experiment", () => {
   const result = audit({ ...fixedExperiment, quarantined: 500 });
   assert.equal(result.verdict, "INVALID");

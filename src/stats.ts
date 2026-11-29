@@ -24,6 +24,33 @@ export interface Inference {
 const Z_95 = 1.959963984540054;
 const SQRT_2 = Math.SQRT2;
 
+function normalPdf(z: number): number {
+  return Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
+}
+
+/**
+ * Expected cost of shipping the treatment: E[max(control - treatment, 0)]
+ * under the same normal approximation the upstream engine uses for lift.
+ * Reported as a fraction of relative lift.
+ */
+export function expectedLoss(
+  control: VariantStats,
+  treatment: VariantStats,
+): number | null {
+  const inference = compareToControl(control, treatment);
+  if (!inference) return null;
+
+  const standardError = (inference.ciHigh - inference.lift) / Z_95;
+  if (standardError === 0) {
+    return inference.lift < 0 ? -inference.lift : 0;
+  }
+  const z = inference.lift / standardError;
+  return Math.max(
+    0,
+    standardError * normalPdf(z) - inference.lift * normalCdf(-z),
+  );
+}
+
 export function mean(stats: VariantStats): number {
   return stats.sum / stats.n;
 }

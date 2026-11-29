@@ -65,6 +65,7 @@ const HELP = [
   "  --expected-shares A,B  optional weights, e.g. 0.5,0.5",
   "  --auto-shares        read weights from Flagsmith (opt-in, confirm order live)",
   "  --max-age-hours N    reject results older than N hours (default 24)",
+  "  --min-lift PCT       reject a lift below PCT percent as not worth shipping",
   "  --demo               use deterministic fixtures (no network)",
   "  --scenario broken|fixed  demo scenario, default broken",
   "  --json               machine-readable output",
@@ -129,6 +130,8 @@ async function runCheck(flags: Flags): Promise<CliResult> {
   }
   const maxAge = stringValue(flags, "max-age-hours");
   if (maxAge) input.maxAgeHours = Number(maxAge);
+  const minLift = stringValue(flags, "min-lift");
+  if (minLift) input.minLift = Number(minLift) / 100;
 
   const result = audit(input);
   return {

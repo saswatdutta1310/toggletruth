@@ -45,6 +45,19 @@ test("propose requires explicit human approval before emitting commands", async 
   assert.match(approved.stdout, /flagsmith/);
 });
 
+test("--min-lift rejects a statistically real but too-small lift", async () => {
+  const result = await run([
+    "check",
+    "--demo",
+    "--scenario",
+    "fixed",
+    "--min-lift",
+    "50",
+  ]);
+  assert.equal(result.exitCode, 2);
+  assert.match(result.stdout, /shipping threshold/);
+});
+
 test("exposures demo reports per-variant counts and exclusions", async () => {
   const result = await run(["exposures", "--demo"]);
   assert.equal(result.exitCode, 0);

@@ -1,4 +1,4 @@
-import { compareToControl, srmPValue, type Inference } from "./stats.js";
+import { compareToControl, expectedLoss, srmPValue, type Inference } from "./stats.js";
 
 export interface VariantStat {
   name: string;
@@ -15,6 +15,7 @@ export interface AuditInput {
   asOf?: string;
   lastErrorAt?: string;
   maxAgeHours?: number;
+  minLift?: number;
 }
 
 export type Verdict = "TRUSTWORTHY" | "INCONCLUSIVE" | "INVALID";
@@ -26,6 +27,7 @@ export interface AuditResult {
   srm: number | null;
   quarantined: number;
   inference: Inference | null;
+  expectedLoss?: number | null;
   control: string;
   treatment: string;
   featureName: string;
@@ -151,6 +153,7 @@ export function audit(input: AuditInput): AuditResult {
   const result = {
     ...base,
     inference,
+    expectedLoss: expectedLoss(control, treatment),
     treatment: treatment.name,
   };
 
@@ -161,6 +164,20 @@ export function audit(input: AuditInput): AuditResult {
       exitCode: 2,
       reasons: [
         `The 95% interval for lift spans zero (${(inference.ciLow * 100).toFixed(1)}% to ${(inference.ciHigh * 100).toFixed(1)}%). More traffic is needed before calling a winner.`,
+      ],
+    };
+  }
+
+  if (
+    input.minLift !== undefined &&
+    inference.lift < input.minLift
+  ) {
+    return {
+      ...result,
+      verdict: "INCONCLUSIVE",
+      exitCode: 2,
+      reasons: [
+        `Lift ${(inference.lift * 100).toFixed(1)}% is below the ${(input.minLift * 100).toFixed(1)}% shipping threshold. Statistically real is not the same as worth shipping.`,
       ],
     };
   }
