@@ -1,0 +1,75 @@
+# Multi-track strategy: can one project enter Tracks 01, 02 and 03?
+
+Retrieval date: 2026-11-29, ~10:30 IST. Deadline: 20:00 IST today.
+
+## Short answer
+
+**Yes.** Rule 05 says "You can enter more than one track, and your project is judged in each track you enter."[7] Rule 01 says each team submits one project, so the mechanism is one repo judged in several tracks, not several repos.[7] Rule 08 requires a public GitHub repo, a README with setup and how Flagsmith is used, and a short demo video.[7]
+
+The rules do **not** state whether prize amounts stack. That is a retrieval gap: ask the organisers in Discord rather than assume it.[7]
+
+## What each track actually needs, and where ToggleTruth stands today
+
+| Track | Explicit asks | Current status |
+|---|---|---|
+| 01 — Test Something Real | clear hypothesis, both versions behind a flag, metric from real events, results you can explain; simulated traffic is fine[8][3] | **Gap.** ToggleTruth audits experiments but does not itself run one. Needs a small sample app + traffic script. |
+| 02 — AI Agents and Feature Flags | CLI/API/MCP, time actually saved, **a human approves changes**, clear output[8][3] | **Partial.** It uses the API and has clear output, but is read-only with no approval workflow. Needs `propose` with an explicit approval gate. |
+| 03 — Build on Open Source Flagsmith | self-hosted Flagsmith, integrations/plugins, developer tooling, easy for others to reuse[8][3] | **Strong.** Self-host-first CLI, zero runtime deps, README, GitHub Action, deterministic demo. |
+
+The shared scorecard applies in every track: use of Flagsmith, impact, creativity, demo video — and the demo video is explicitly a quarter of the score.[3][8]
+
+## What the resources changed in the implementation
+
+The documentation revealed three correctness defects in the current tool:
+
+1. **SRM needs at least 100 identities.** The statistics glossary says Flagsmith only warns when the imbalance is a one-in-a-thousand event or rarer *and* only checks once there are at least 100 identities.[12] ToggleTruth currently evaluates SRM with any sample size, so it can call INVALID on a two-user experiment. Fix: skip the SRM check below 100 total identities.
+
+2. **A small number of quarantined identities is normal.** The analyse docs say "A small number is normal; a growing one means users are slipping between variations."[16] ToggleTruth calls INVALID on a single excluded identity. Fix: use a proportion of total exposures, not zero.
+
+3. **"Collecting data" state.** Below 50 identities per variation, or below 5 conversions for occurrence metrics, Flagsmith shows *Collecting data* rather than a verdict.[16] ToggleTruth should report the same state instead of a confident-looking INCONCLUSIVE reason.
+
+Other grounded constraints worth encoding: exposures are deduplicated per identity and counted in the first variation seen;[15] variation labels are required or exposures are not counted;[15] event names are case-sensitive and unmatched events are silently ignored;[15] results refresh at most once every five minutes;[16] the flag is locked while an experiment runs;[15] and self-hosted experimentation has no plan restriction on warehouses.[19]
+
+## Plan for the remaining hours
+
+1. Fix the three correctness defects, each test-first and as its own commit.
+2. Add `toggletruth propose`: reads a feature request, proposes flag/variation/metric plus the exact CLI commands, and emits executable commands only after an explicit `--approve` from a human. This makes the human-approval criterion visible in the video.[8][3]
+3. Add a minimal sample app under `examples/` with one multivariate flag, a stable anonymous visitor id, one conversion event, and a traffic script — the Track 01 loop.[4][11][15] Reuse the SDK because this is an example, not the zero-dependency CLI.
+4. Keep the Track 03 README and GitHub Action as the reuse story. Record the demo video before the last hour.[3]
+
+## Scope discipline
+
+Do not build a dashboard, an agent framework, a warehouse client or a second CLI. The three tracks are covered by one narrow tool plus one small example app, because the scorecard rewards a small tool that solves one annoyance completely over a platform that solves five things halfway.[3]
+
+## Retrieval gaps
+
+- The demo app linked from the resources page returns 404 from the GitHub API; the resources page still lists it.[6]
+- The demo video is a Screen Studio link; no transcript was retrieved.
+- Whether prizes stack across tracks is not stated in the rules.[7]
+- Statistics are described as beta and, on Cloud, Enterprise-gated; the self-hosted path has no plan restriction.[12][19]
+- No live Flagsmith instance was available in this environment, so payload shapes beyond the checked-in serializers remain unconfirmed.
+
+## Sources
+
+[1] https://www.wemakedevs.org/hackathons/flagsmith/resources/llms.txt — retrieval failed (404)
+[2] https://www.wemakedevs.org/hackathons/flagsmith/rules/llms.txt — retrieval failed (404)
+[3] https://www.wemakedevs.org/blogs/how-to-win-toggle-wars/llms.txt
+[4] https://www.wemakedevs.org/blogs/toggle-wars-project-ideas-and-getting-started/llms.txt
+[5] https://www.wemakedevs.org/hackathons/flagsmith/llms.txt — retrieval failed (404)
+[6] https://www.wemakedevs.org/hackathons/flagsmith/resources
+[7] https://www.wemakedevs.org/hackathons/flagsmith/rules
+[8] https://www.wemakedevs.org/hackathons/flagsmith
+[9] https://www.wemakedevs.org/blogs/how-to-run-a-real-ab-test-with-flagsmith-experimentation/llms.txt
+[10] https://docs.flagsmith.com/experimentation
+[11] https://docs.flagsmith.com/experimentation/example-paypal-button
+[12] https://docs.flagsmith.com/experimentation/statistics
+[13] https://docs.flagsmith.com/deployment-self-hosting/hosting-guides/docker
+[14] https://docs.flagsmith.com/getting-started/feature-flags
+[15] https://docs.flagsmith.com/experimentation/run-an-experiment
+[16] https://docs.flagsmith.com/experimentation/analyse-an-experiment
+[17] https://docs.flagsmith.com/experimentation/create-metrics
+[18] https://docs.flagsmith.com/experimentation/create-an-experiment
+[19] https://docs.flagsmith.com/experimentation/connect-a-warehouse
+[20] https://www.flagsmith.com/blog/bayesian-a-b-testing
+[21] https://www.flagsmith.com/blog/dogfooding-experimentation
+[22] https://agentskills.io/specification

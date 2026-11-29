@@ -57,6 +57,12 @@ test("srmPValue rejects a ragged share list instead of returning NaN", () => {
   );
 });
 
+test("srmPValue needs at least 100 identities before judging a split", () => {
+  assert.equal(srmPValue([30, 20], [0.5, 0.5]), null);
+  const p = srmPValue([800, 200], [0.5, 0.5]);
+  assert.ok(p !== null && p < 0.001);
+});
+
 test("srmPValue is undefined without traffic", () => {
   assert.equal(srmPValue([0, 0], [0.5, 0.5]), null);
 });
