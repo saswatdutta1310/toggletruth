@@ -7,9 +7,6 @@ traffic split is broken and whose identities were contaminated. ToggleTruth read
 experiment results from **your** self-hosted Flagsmith, recomputes the statistics
 independently, and returns a verdict you can put in a CI gate.
 
-Submitting to Toggle Wars? See [SUBMISSION.md](SUBMISSION.md) for the demo script
-and submission checklist. Clean-clone and live-run evidence is in
-[docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## What it does
 
@@ -118,8 +115,7 @@ instance.
 Set `FLAGSMITH_TOKEN` and `FLAGSMITH_API_URL` before `npm run ui` to prefill the
 connection, or type a token into the form. The token is sent only in the POST body
 for that request and is never stored, logged or displayed again. The server bind is
-`127.0.0.1` by default; set `HOST` and `PORT` to change it. Visual tokens and
-component rules are in [DESIGN.md](DESIGN.md).
+`127.0.0.1` by default; set `HOST` and `PORT` to change it. 
 
 ### Deterministic demo (no server needed)
 
