@@ -37,8 +37,10 @@ understanding.
 
 ## Verification boundary
 
-Verified in the build environment: typecheck, build, 43 unit and integration tests, deterministic demo
+Verified in the build environment: typecheck, build, 45 unit and integration tests, deterministic demo
 output and exit codes. **Not verified here:** a live self-hosted Flagsmith instance and
 the exact internal shape of its results payload — Docker was unavailable in the build
-environment. The adapter fails loudly rather than inventing numbers when it sees an
+environment. The adapter now accepts the shape declared by upstream's `ResultsSummary`
+dataclass, but that is source-derived, not live-observed. It fails loudly rather than
+inventing numbers when it sees an
 unknown payload shape. See `docs/ISSUE-ANALYSIS.md` for the evidence and open items.
