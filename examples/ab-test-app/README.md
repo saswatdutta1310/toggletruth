@@ -87,7 +87,8 @@ identifiers and event tracking without Docker or a server. The SDK wiring in
 ## Files
 
 - `app.js` — HTTP app; takes `createClient(visitor)` so it is testable.
-- `server.js` — real client using `@flagsmith/flagsmith` 12.4.0+.
-- `traffic.js` — seeded simulated traffic.
+- `server.js` — real client using `@flagsmith/nodejs`.
+- `traffic.js` — seeded simulated traffic. Set `CONTROL_RATE` and `TREATMENT_RATE`
+  to simulate a known effect, and `VISITOR_PREFIX` to avoid reusing identities.
 - `app.test.js` — three tests covering the experiment loop.
 - `traffic.test.js` — runs the traffic script end to end against the fake app.

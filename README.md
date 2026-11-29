@@ -45,7 +45,7 @@ Install from source (the npm package is not published yet):
 git clone https://github.com/saswatdutta1310/toggletruth.git
 cd toggletruth
 npm install
-npm run check       # typecheck, build, 45 tests
+npm run check       # typecheck, build, 46 tests
 npm link
 ```
 

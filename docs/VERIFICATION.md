@@ -40,10 +40,38 @@ No token-shaped literals or private-key headers in tracked source (excluding
 test files in the tarball. The published surface is the CLI, its types, README,
 LICENSE, DISCLOSURE, demo script and GitHub Action.
 
+## Live Flagsmith run (observed 2026-11-29 09:00–09:35 UTC)
+
+A rootless Docker daemon (vfs storage) ran the upstream compose stack. A project,
+environment, multivariate flag `invite_cta` with keyed variation `outcome_first`, an
+occurrence metric `invite_link_copied`, and experiment #1 were created through the
+management API. The experiment was started and 1,300+ visitors were sent through the
+example app using the Node SDK. 548 events were confirmed in the warehouse connection.
+
+`toggletruth check` against that instance returned:
+
+```
+VERDICT: INCONCLUSIVE
+flag: invite_cta
+sample ratio mismatch p : 0.5654
+quarantined identities   : 0
+lift                    : -0.4%
+95% interval            : -42.7% to 41.9%
+chance to win           : 49.3%
+expected loss if shipped: 8.81% of lift
+```
+
+`toggletruth exposures` returned 789 control / 812 treatment exposures and 0 excluded.
+This is an honest result: the split is healthy, but there is no winner yet.
+
+## Demo video
+
+`demo.mp4` (approx 133 s) is rendered from the real demo transcript plus the live
+check and exposures output above, by `scripts/render-demo-video.py`. A frame was
+inspected at 1280x720 and the text wraps without clipping.
+
 ## Not verified here
 
-- A live self-hosted Flagsmith instance: Docker is unavailable in this environment.
-- The exact internal shape of Flagsmith's results/exposures payloads: upstream declares
-  them as generic JSON, so the adapters fail loudly with the observed keys instead of
-  guessing.
-- The demo video and the hackathon submission form: both must be done by the maintainer.
+- Every Flagsmith SDK and deployment variant; only the self-hosted compose stack was
+  exercised.
+- The hackathon submission form: it must be completed by the maintainer.
