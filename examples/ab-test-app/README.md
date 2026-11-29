@@ -90,3 +90,4 @@ identifiers and event tracking without Docker or a server. The SDK wiring in
 - `server.js` — real client using `@flagsmith/flagsmith` 12.4.0+.
 - `traffic.js` — seeded simulated traffic.
 - `app.test.js` — three tests covering the experiment loop.
+- `traffic.test.js` — runs the traffic script end to end against the fake app.
