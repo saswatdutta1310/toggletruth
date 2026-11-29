@@ -11,6 +11,8 @@ Submitting to Toggle Wars? See [SUBMISSION.md](SUBMISSION.md) for the required a
 demo script and submission checklist. For the multi-track decision and the resource
 research behind it, see [docs/MULTI-TRACK-STRATEGY.md](docs/MULTI-TRACK-STRATEGY.md).
 Clean-clone evidence is in [docs/VERIFICATION.md](docs/VERIFICATION.md).
+The related-project research behind the latest checks is in
+[docs/RELATED-PROJECTS.md](docs/RELATED-PROJECTS.md).
 
 ## What it does
 
@@ -43,7 +45,7 @@ Install from source (the npm package is not published yet):
 git clone https://github.com/saswatdutta1310/toggletruth.git
 cd toggletruth
 npm install
-npm run check       # typecheck, build, 38 tests
+npm run check       # typecheck, build, 43 tests
 npm link
 ```
 
@@ -74,6 +76,10 @@ toggletruth check --environment <key> --experiment 7
 Results older than 24 hours, or results whose last refresh failed, are reported as
 INCONCLUSIVE. Use `--max-age-hours N` to change the threshold. Upstream wraps results
 as `{"results": {"payload": ...}}`; the tool unwraps that shape before auditing.
+
+The report also prints **expected loss** — the cost of shipping a variant that is not
+actually better, in percentage points of lift. Use `--min-lift PCT` to reject a result
+that is statistically clear but too small to be worth shipping.
 
 The verdict mirrors Flagsmith's own thresholds: SRM is only judged once there are at
 least 100 identities, a small number of quarantined identities is reported rather than
