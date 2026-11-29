@@ -109,45 +109,49 @@ function staticPath(pathname) {
   return target;
 }
 
-export function createServer() {
-  return httpCreateServer(async (req, res) => {
-    const url = new URL(req.url ?? "/", "http://localhost");
-    if (url.pathname === "/api/config" && req.method === "GET") {
-      send(res, 200, {
-        tokenConfigured: Boolean(process.env.FLAGSMITH_TOKEN),
-        apiUrl: process.env.FLAGSMITH_API_URL ?? "",
-      });
-      return;
-    }
-    if (url.pathname === "/api/run" && req.method === "POST") {
-      try {
-        const argv = buildArgv(await readBody(req));
-        const result = await run(argv);
-        send(res, 200, result);
-      } catch (error) {
-        if (error instanceof BadRequest) {
-          send(res, 400, { error: error.message });
-          return;
-        }
-        send(res, 500, { error: "The audit could not be completed." });
-      }
-      return;
-    }
-    if (req.method !== "GET" && req.method !== "HEAD") {
-      send(res, 405, { error: "Method not allowed." });
-      return;
-    }
-    const target = staticPath(url.pathname);
-    if (!target) {
-      send(res, 404, { error: "Not found." });
-      return;
-    }
+export async function handleRequest(req, res) {
+  const url = new URL(req.url ?? "/", "http://localhost");
+  if (url.pathname === "/api/config" && req.method === "GET") {
+    send(res, 200, {
+      tokenConfigured: Boolean(process.env.FLAGSMITH_TOKEN),
+      apiUrl: process.env.FLAGSMITH_API_URL ?? "",
+    });
+    return;
+  }
+  if (url.pathname === "/api/run" && req.method === "POST") {
     try {
-      const body = await readFile(target);
-      send(res, 200, body, MIME[extname(target)] ?? "application/octet-stream");
-    } catch {
-      send(res, 404, { error: "Not found." });
+      const argv = buildArgv(await readBody(req));
+      const result = await run(argv);
+      send(res, 200, result);
+    } catch (error) {
+      if (error instanceof BadRequest) {
+        send(res, 400, { error: error.message });
+        return;
+      }
+      send(res, 500, { error: "The audit could not be completed." });
     }
+    return;
+  }
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    send(res, 405, { error: "Method not allowed." });
+    return;
+  }
+  const target = staticPath(url.pathname);
+  if (!target) {
+    send(res, 404, { error: "Not found." });
+    return;
+  }
+  try {
+    const body = await readFile(target);
+    send(res, 200, body, MIME[extname(target)] ?? "application/octet-stream");
+  } catch {
+    send(res, 404, { error: "Not found." });
+  }
+}
+
+export function createServer() {
+  return httpCreateServer((req, res) => {
+    void handleRequest(req, res);
   });
 }
 

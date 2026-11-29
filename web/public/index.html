@@ -3,197 +3,972 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
     <meta
       name="description"
-      content="ToggleTruth audits self-hosted Flagsmith experiments from a local browser console."
+      content="ToggleTruth® — Independent experiment integrity console for self-hosted Flagsmith. Verify freshness, SRM, quarantine, and Bayesian intervals before shipping."
     />
-    <title>ToggleTruth — integrity console</title>
+    <title>ToggleTruth® | Experiment Integrity Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Oswald:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/styles.css" />
-    <script>document.documentElement.classList.add("js");</script>
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
   </head>
-  <body>
+  <body data-page="home" class="u-theme-brand">
+    <!-- Intro Loader (CRL-inspired counting curtain + modular TT blocks) -->
+    <div class="loader_overlay" data-loader aria-hidden="true">
+      <div class="loader_inner">
+        <div class="loader_blocks">
+          <span class="loader_block" data-loader-block="0">T</span>
+          <span class="loader_block" data-loader-block="1">T</span>
+          <span class="loader_block is-lime" data-loader-block="2">®</span>
+        </div>
+        <div class="loader_meta">
+          <span class="loader_label">TOGGLETRUTH / INTEGRITY KERNEL</span>
+          <span class="loader_num" data-loader-num>00</span>
+        </div>
+        <div class="loader_track">
+          <div class="loader_track_fill" data-loader-bar></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Curtain Transition -->
+    <div class="curtain_overlay" data-curtain-overlay aria-hidden="true">
+      <div class="curtain_band"></div>
+      <div class="curtain_label">TOGGLETRUTH® / V.01</div>
+    </div>
+
+    <!-- Scroll Progress Hairline -->
     <div class="scroll-progress" aria-hidden="true"></div>
 
-    <div class="app-shell">
-      <aside class="rail">
-        <a class="brand" href="#top" aria-label="ToggleTruth, back to top">TT<span>/</span></a>
-        <nav aria-label="Sections">
-          <a href="#console">audit</a>
-          <a href="#checks">checks</a>
-          <a href="#method">preflight</a>
-          <a href="#demo">fixtures</a>
-        </nav>
-        <div class="rail-meta">local<br />read-only</div>
-      </aside>
+    <!-- Fixed Difference-Blend Top Navigation -->
+    <header class="nav_component">
+      <div class="nav_desktop_container u-container u-grid-custom">
+        <div class="nav_desktop_logo">
+          <a href="#index" class="nav_desktop_logo_link" data-curtain-link aria-label="ToggleTruth home">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 71 23"
+              fill="none"
+              class="nav_desktop_logo_svg"
+              aria-hidden="true"
+            >
+              <!-- Modular geometric T-T-/ emblem inspired by CRL architectural glyph proportions -->
+              <path
+                d="M0 0H23V6.2H14.6V23H8.4V6.2H0V0ZM25.5 0H48.5V6.2H40.1V23H33.9V6.2H25.5V0ZM51 23L62.8 0H71L59.2 23H51Z"
+                fill="currentColor"
+              />
+            </svg>
+            <span class="nav_desktop_link_txt">ToggleTruth<br />Integrity®</span>
+          </a>
+        </div>
 
-      <div class="stage">
-        <header class="topbar">
-          <div class="topbar-path">flagsmith <span>/</span> experiments <span>/</span> integrity</div>
-          <div class="topbar-status">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span id="config-state">reading local config…</span>
+        <div class="nav_desktop_status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="config-state">Reading local config…</span>
+        </div>
+
+        <nav class="nav_desktop_links" aria-label="Primary navigation">
+          <div class="nav_desktop_li">
+            <a data-nav-link data-underline href="#index" class="nav_desktop_link_item is-active">
+              <span>Index</span>
+            </a>
           </div>
-          <span class="version-tag">v0.1</span>
-        </header>
+          <div class="nav_desktop_li">
+            <a data-nav-link data-underline href="#audit" class="nav_desktop_link_item">
+              <span>Audit</span>
+            </a>
+            <span class="nav_desktop_count">4</span>
+          </div>
+          <div class="nav_desktop_li">
+            <a data-nav-link data-underline href="#method" class="nav_desktop_link_item">
+              <span>Method</span>
+            </a>
+          </div>
+          <button
+            type="button"
+            data-menu-button
+            class="nav_mob_btn"
+            aria-expanded="false"
+            aria-controls="mobile-menu-panel"
+          >
+            <span data-menu-open class="nav_mob_button_txt">Menu</span>
+            <span data-menu-close class="nav_mob_button_txt_abs">Close</span>
+          </button>
+        </nav>
+      </div>
+    </header>
 
-        <main id="top">
-          <section class="overview reveal" aria-labelledby="page-title">
-            <div class="overview-copy">
-              <p class="mono-label">integrity console / self-hosted</p>
-              <h1 id="page-title">Experiment integrity, measured.</h1>
-              <p class="overview-text">
-                ToggleTruth reads a Flagsmith experiment's results, recomputes the
-                statistics independently and returns a verdict you can gate on —
-                or refuse to ship.
-              </p>
-              <a class="inline-action" href="#console">start an audit <span aria-hidden="true">→</span></a>
+    <!-- Full-Screen Mobile Menu Drawer -->
+    <div id="mobile-menu-panel" data-component="mobilemenu" data-menu-panel class="mobile_menu" aria-hidden="true">
+      <div class="mobile_menu_container u-container">
+        <div class="mobile_menu_link_wrap">
+          <ul class="mobile_menu_link_list">
+            <li>
+              <a href="#index" class="mobile_menu_link_item" data-mobile-nav>
+                <span class="mobile_menu_display" data-menu-text>Index</span>
+                <span class="mobile_menu_link_dot"></span>
+                <span class="div_line is-mob-link"><span class="div_line_child is-mob-menu"></span></span>
+              </a>
+            </li>
+            <li>
+              <a href="#audit" class="mobile_menu_link_item" data-mobile-nav>
+                <span class="mobile_menu_link_flex">
+                  <span class="mobile_menu_display" data-menu-text>Audit</span>
+                  <span class="mobile_menu_link_small_text" data-menu-text>(4)</span>
+                </span>
+                <span class="mobile_menu_link_dot"></span>
+                <span class="div_line is-mob-link"><span class="div_line_child is-mob-menu"></span></span>
+              </a>
+            </li>
+            <li>
+              <a href="#method" class="mobile_menu_link_item" data-mobile-nav>
+                <span class="mobile_menu_display" data-menu-text>Method</span>
+                <span class="mobile_menu_link_dot"></span>
+                <span class="div_line is-mob-link"><span class="div_line_child is-mob-menu"></span></span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div data-menu-bottom class="mobile_menu_bottom u-theme-light">
+          <div data-component="menuswitch" class="mobile_menu_bottom_inner">
+            <div class="mobile_social_switch">
+              <button type="button" data-menu-switch-des-btn class="mobile_social_switch_btn is-active">CLI</button>
+              <span class="mobile_social_switch_x">×</span>
+              <button type="button" data-menu-switch-dev-btn class="mobile_social_switch_btn">API</button>
+            </div>
+            <div class="mobile_social_grid">
+              <div data-menu-switch-des-link class="mobile_social_group is-active">
+                <p class="mobile_switch_head">Command Line</p>
+                <div class="div_line is-footer-link"><div class="div_line_child is_footer_link"></div></div>
+                <ul class="mobile_social_list">
+                  <li><code>toggletruth check</code></li>
+                  <li><code>toggletruth exposures</code></li>
+                  <li><code>toggletruth preflight</code></li>
+                  <li><code>toggletruth propose</code></li>
+                </ul>
+              </div>
+              <div data-menu-switch-dev-link class="mobile_social_group">
+                <p class="mobile_switch_head">Local Server</p>
+                <div class="div_line is-footer-link"><div class="div_line_child is_footer_link"></div></div>
+                <ul class="mobile_social_list">
+                  <li><code>GET /api/config</code></li>
+                  <li><code>POST /api/run</code></li>
+                  <li><a href="https://github.com/saswatdutta1310/toggletruth" target="_blank" rel="noreferrer">GitHub ↗</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main class="main">
+      <!-- ==================== SECTION 1: HERO (u-theme-brand #A1A098) ==================== -->
+      <section id="index" class="home_hero u-theme-brand">
+        <!-- Kinetic Telemetry Ribbon Canvas (WebGL-inspired wave marquee) -->
+        <canvas id="hero-marquee-canvas" class="hero_marquee_canvas" aria-hidden="true"></canvas>
+
+        <div class="home_hero_contain u-container">
+          <div data-component="cursorreveal" class="home_hero_layout">
+            <!-- Top Floating-Indent Editorial Paragraph -->
+            <div class="home_hero_top">
+              <div class="home_hero_text">
+                <div class="home_hero_text_wrap">
+                  <p class="g_paragraph" data-gl-text="lines">
+                    (1)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ToggleTruth®
+                    is an independent verification instrument for self-hosted Flagsmith experiments, built to gate
+                    releases on real statistical integrity. Rather than trusting dashboard summaries blindly, it pulls
+                    raw exposure and conversion counts, recomputes sample ratio mismatch, audits quarantine drift, and
+                    runs Bayesian expected-loss inference locally—returning an unambiguous verdict before you ship.
+                  </p>
+                </div>
+              </div>
+
+              <div class="spacer"></div>
+
+              <!-- Massive 12-Column Display Heading + Cursor-Following CTA -->
+              <div class="home_hero_heading u-grid-custom" data-cursor-area>
+                <div class="hero_heading_1">
+                  <h1 class="g_heading display_xl" data-gl-text="chars">TT®</h1>
+                </div>
+                <div class="hero_heading_2">
+                  <span class="g_heading display_xl" data-gl-text="chars" aria-hidden="true">/V.01</span>
+                </div>
+                <div class="hero_heading_3">
+                  <span class="g_heading display_xl" data-gl-text="chars" aria-hidden="true">(2026)</span>
+                </div>
+
+                <!-- Cursor-following Magnetic CTA -->
+                <div class="cursor_parent">
+                  <a href="#audit" data-curtain-link data-cursor-item class="btn_main_wrap" id="hero-enter-cta">
+                    <span class="btn_main_text">Enter Console</span>
+                    <span class="btn_main_arrow" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow">
+                        <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                      </svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow_abs">
+                        <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                      </svg>
+                    </span>
+                  </a>
+                </div>
+              </div>
             </div>
 
-            <div class="signal-trace" aria-label="Three verdict states: invalid, inconclusive, trustworthy">
-              <div class="trace-head">
-                <span>signal / verdict</span>
-                <span>three states</span>
+            <!-- Mobile Hero Fallback & Slide Switch -->
+            <div class="home_hero_mobile_top">
+              <div class="home_hero_mobile_top_wrap">
+                <h2 class="g_heading h1_mobile">ToggleTruth<br />Console®</h2>
+                <div class="home_hero_mobile_btm_head">
+                  <span class="g_heading h1_mobile">/V.01</span>
+                  <span class="g_heading h1_mobile">(2026)</span>
+                </div>
               </div>
-              <div class="trace-rail">
-                <span class="trace-seg">invalid</span>
-                <span class="trace-seg">inconclusive</span>
-                <span class="trace-seg">trustworthy</span>
-                <i class="trace-marker" aria-hidden="true"></i>
-              </div>
-              <div class="trace-foot">
-                <span>1 / reject</span>
-                <span>2 / wait</span>
-                <span>0 / ship</span>
+              <div class="home_hero_mobile_top_link">
+                <a data-underline="med" href="#audit" class="home_hero_lib_link">Enter Console →</a>
               </div>
             </div>
-          </section>
 
-          <section class="work-section reveal" id="console" aria-labelledby="console-title">
-            <div class="section-heading">
-              <h2 id="console-title">Audit</h2>
-              <span>connection → verification</span>
+            <div data-component="heromobileslide" class="home_hero_mobile_slide">
+              <div class="home_hero_mobile_slide_bar">
+                <div data-hero-mobile-slide-progress-bar class="home_hero_mobile_slide_bar_progress"></div>
+              </div>
+              <div class="home_hero_mobile_slide_content">
+                <div class="home_hero_mobile_slide_num">
+                  <div data-hero-mobile-slide-num class="home_hero_mobile_slide_num_txt">(1)</div>
+                  <div data-hero-mobile-slide-p class="home_hero_mobile_slide_num_txt">(2)</div>
+                </div>
+                <div class="home_hero_mobile_slide_para_wrap">
+                  <p data-hero-mobile-slide-p class="g_paragraph is-active">
+                    ToggleTruth® verifies self-hosted Flagsmith experiments independently—auditing freshness, SRM,
+                    quarantine drift, and Bayesian expected loss with zero runtime dependencies.
+                  </p>
+                  <p data-hero-mobile-slide-p class="g_paragraph u-position-absolute">
+                    Four read-only commands—check, exposures, preflight, and propose—turn raw feature-flag telemetry
+                    into deterministic exit codes (0 ship, 1 invalid, 2 wait).
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div class="work-grid">
+            <!-- Bottom 12-Column Index Categories + Paragraph (2) + Monogram -->
+            <div class="home_hero_btm u-grid-main">
+              <div class="hero_categories">
+                <ul class="hero_categories_list">
+                  <li class="hero_categories_list_item">
+                    <a href="#audit" class="hero_cat_link" data-hero-category data-jump-mode="check">
+                      <span class="hero_categories_list_item_num">(1)</span>
+                      <span>Check &amp; Verdict</span>
+                    </a>
+                  </li>
+                  <li class="hero_categories_list_item">
+                    <a href="#audit" class="hero_cat_link" data-hero-category data-jump-mode="exposures">
+                      <span class="hero_categories_list_item_num">(2)</span>
+                      <span>Exposures</span>
+                    </a>
+                  </li>
+                  <li class="hero_categories_list_item">
+                    <a href="#preflight-section" class="hero_cat_link" data-hero-category>
+                      <span class="hero_categories_list_item_num">(3)</span>
+                      <span>Preflight</span>
+                    </a>
+                  </li>
+                  <li class="hero_categories_list_item">
+                    <a href="#audit" class="hero_cat_link" data-hero-category data-jump-mode="propose">
+                      <span class="hero_categories_list_item_num">(4)</span>
+                      <span>Propose PR</span>
+                    </a>
+                  </li>
+                  <li class="hero_categories_list_item">
+                    <a href="#audit" class="hero_cat_link" data-hero-category data-jump-demo="fixed">
+                      <span class="hero_categories_list_item_num">(3)</span>
+                      <span>Fixtures &amp; Demos</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="home_hero_bottom_paragraph">
+                <p class="g_paragraph" data-gl-text="lines">
+                  (2)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The
+                  console covers the full experiment lifecycle: preflight traffic estimation, live Flagsmith check and
+                  exposure inspection, deterministic offline fixtures, and clean pull-request spec generation. Every
+                  number comes straight from the CLI engine with zero external telemetry.
+                </p>
+              </div>
+
+              <div class="home_hero_bottom_logo">
+                <p class="g_paragraph">T/T</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 2: AUDIT LIBRARY & WORKBENCH (u-theme-light #FFFFFF) ==================== -->
+      <section id="audit" class="library_comp u-theme-light" data-component="gallery">
+        <div class="lib_gallery u-container">
+          <!-- CRL Top Library Header & Wheel/List Switcher -->
+          <div class="lib_header_bar">
+            <div class="lib_switch_wrapper" role="tablist" aria-label="View mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-gallery="wheel-btn"
+                class="lib_switch_btn is-active"
+              >
+                <span class="lib_switch_btn_txt">Wheel</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-gallery="list-btn"
+                class="lib_switch_btn"
+              >
+                <span class="lib_switch_btn_txt">List</span>
+              </button>
+            </div>
+
+            <div class="lib_title_meta">
+              <span class="mono_tag">AUDIT WORKBENCH / LIVE + DETERMINISTIC</span>
+              <span class="mono_tag" id="gallery-counter">01 / 05</span>
+            </div>
+          </div>
+
+          <!-- Interactive Wheel Gallery (CRL Polar Arc Deck) -->
+          <div class="lib_mode_panel is-active" data-gallery-panel="wheel">
+            <div class="wheel_stage" id="wheel-stage" tabindex="0" aria-label="Experiment scenarios wheel. Drag, scroll, or click a card to load.">
+              <div class="wheel_track" id="wheel-track"></div>
+            </div>
+            <div class="wheel_controls">
+              <button type="button" class="btn_main_wrap is-secondary" id="wheel-prev" aria-label="Previous scenario">
+                <span class="btn_main_arrow is-left" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow">
+                    <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                  </svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow_abs">
+                    <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                  </svg>
+                </span>
+                <span class="btn_main_text">Prev</span>
+              </button>
+              <div class="wheel_active_caption">
+                <span class="wheel_caption_code" id="wheel-active-code">FIXTURE / 01</span>
+                <strong id="wheel-active-title">Healthy Experiment (invite_cta)</strong>
+                <span class="wheel_caption_sub" id="wheel-active-sub">Click card or press Enter to execute deterministic check</span>
+              </div>
+              <button type="button" class="btn_main_wrap is-secondary" id="wheel-next" aria-label="Next scenario">
+                <span class="btn_main_text">Next</span>
+                <span class="btn_main_arrow" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow">
+                    <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                  </svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow_abs">
+                    <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive List Gallery (CRL Numbered Index Rows) -->
+          <div class="lib_mode_panel" data-gallery-panel="list" hidden>
+            <div class="lib_list_list" id="scenario-list-rows"></div>
+          </div>
+
+          <!-- Dual-Column Operational Console & Signal Result Stage -->
+          <div class="console_grid">
+            <!-- Left: Live Command Workbench -->
+            <div class="console_forms_col">
+              <div class="console_mode_tabs" role="tablist" aria-label="CLI command selector">
+                <button type="button" class="console_tab is-active" data-cmd-tab="audit" role="tab" aria-selected="true">
+                  01 / Check &amp; Exposures
+                </button>
+                <button type="button" class="console_tab" data-cmd-tab="propose" role="tab" aria-selected="false">
+                  02 / Propose PR Spec
+                </button>
+              </div>
+
+              <!-- Audit Form (check + exposures) -->
               <form class="form-block" id="audit-form" novalidate>
-                <div class="form-label">request parameters</div>
+                <div class="form_header_row">
+                  <span class="mono_tag">LIVE FLAGSMITH INSTANCE</span>
+                  <span class="mono_tag">READ-ONLY</span>
+                </div>
+
                 <div class="field-grid">
                   <div class="field">
                     <label for="api-url">Flagsmith API URL</label>
-                    <input id="api-url" name="api-url" type="url" inputmode="url" autocomplete="off" placeholder="http://127.0.0.1:8000" aria-describedby="api-url-help" />
+                    <input
+                      id="api-url"
+                      name="api-url"
+                      type="url"
+                      inputmode="url"
+                      autocomplete="off"
+                      placeholder="http://127.0.0.1:8000"
+                      aria-describedby="api-url-help"
+                    />
                     <p class="help" id="api-url-help">Blank uses FLAGSMITH_API_URL from the server.</p>
                   </div>
+
                   <div class="field">
                     <label for="environment">Environment key <span aria-hidden="true">*</span></label>
-                    <input id="environment" name="environment" type="text" autocomplete="off" spellcheck="false" required aria-describedby="environment-error" />
+                    <input
+                      id="environment"
+                      name="environment"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="env_key_..."
+                      required
+                      aria-describedby="environment-error"
+                    />
                     <p class="error-text" id="environment-error" hidden></p>
                   </div>
+
                   <div class="field">
                     <label for="experiment">Experiment ID <span aria-hidden="true">*</span></label>
-                    <input id="experiment" name="experiment" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="experiment-error" />
+                    <input
+                      id="experiment"
+                      name="experiment"
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      placeholder="1"
+                      required
+                      aria-describedby="experiment-error"
+                    />
                     <p class="error-text" id="experiment-error" hidden></p>
                   </div>
+
                   <div class="field">
                     <label for="token">Master API token</label>
-                    <input id="token" name="token" type="password" autocomplete="off" aria-describedby="token-help" />
-                    <p class="help" id="token-help">Sent once. Not stored, logged or echoed.</p>
+                    <input
+                      id="token"
+                      name="token"
+                      type="password"
+                      autocomplete="off"
+                      placeholder="Optional if server token ready"
+                      aria-describedby="token-help"
+                    />
+                    <p class="help" id="token-help">Sent once in POST body. Never stored, logged, or echoed.</p>
                   </div>
                 </div>
+
                 <div class="actions">
-                  <button class="btn btn-primary" type="submit" data-action="check">Run check</button>
-                  <button class="btn btn-secondary" type="submit" data-action="exposures">View exposures</button>
-                  <p class="actions-note">environment + experiment id required</p>
+                  <button class="btn_main_wrap is-primary" type="submit" data-action="check">
+                    <span class="btn_main_text">Run check</span>
+                    <span class="btn_main_arrow" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow">
+                        <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                      </svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow_abs">
+                        <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                      </svg>
+                    </span>
+                  </button>
+                  <button class="btn_main_wrap is-secondary" type="submit" data-action="exposures">
+                    <span class="btn_main_text">View exposures</span>
+                  </button>
                 </div>
               </form>
 
-              <section class="result-shell" aria-labelledby="result-title">
-                <div class="result-bar">
-                  <span>result / stream</span>
-                  <code class="result-tag" id="result-tag">idle</code>
+              <!-- Propose Form (propose PR spec) -->
+              <form class="form-block" id="propose-form" novalidate hidden>
+                <div class="form_header_row">
+                  <span class="mono_tag">PULL REQUEST SPEC GENERATOR</span>
+                  <span class="mono_tag">DETERMINISTIC</span>
                 </div>
-                <div class="result-body">
-                  <div class="panel-head result-head">
-                    <div>
-                      <h3 id="result-title">Result</h3>
-                      <p id="result-subtitle">No audit has run in this session.</p>
-                    </div>
+                <div class="field-grid">
+                  <div class="field" style="grid-column: 1 / -1;">
+                    <label for="propose-request">Experiment hypothesis / request <span aria-hidden="true">*</span></label>
+                    <input
+                      id="propose-request"
+                      type="text"
+                      value="Test whether outcome-first invite CTA increases invite link copies"
+                      placeholder="Describe the change you want to experiment on"
+                      required
+                    />
                   </div>
-
-                  <div class="result-trace" aria-hidden="true">
-                    <span class="trace-label">invalid</span>
-                    <span class="trace-label">inconclusive</span>
-                    <span class="trace-label">trustworthy</span>
-                    <i class="trace-marker"></i>
+                  <div class="field">
+                    <label for="propose-flag">Feature flag name</label>
+                    <input id="propose-flag" type="text" value="invite_cta" placeholder="invite_cta" />
                   </div>
-
-                  <p class="live-message" id="live-message" role="status" aria-live="polite"></p>
-                  <div id="result-content" class="result-content">
-                    <div class="empty-state">
-                      <p>Run a check above, or load a deterministic fixture below.</p>
-                      <button class="btn btn-secondary" type="button" data-demo="fixed">Load a healthy example</button>
-                    </div>
+                  <div class="field">
+                    <label for="propose-metric">Metric name</label>
+                    <input id="propose-metric" type="text" value="invite_link_copied" placeholder="invite_link_copied" />
                   </div>
-                  <details class="raw-output" id="raw-output" hidden>
-                    <summary>CLI output <span class="raw-label" id="raw-label">text</span></summary>
-                    <div class="code-wrap">
-                      <pre><code id="raw-code"></code></pre>
-                      <button class="copy-btn" type="button" id="copy-raw">Copy</button>
-                    </div>
-                  </details>
+                  <div class="field">
+                    <label for="propose-variant">Winning variant</label>
+                    <input id="propose-variant" type="text" value="outcome_first" placeholder="outcome_first" />
+                  </div>
+                  <div class="field field-checkbox">
+                    <label for="propose-approve">
+                      <input id="propose-approve" type="checkbox" />
+                      <span>Include <code>--approve</code> promotion gate</span>
+                    </label>
+                    <p class="help">Drafts a clean, auditable rollout spec from CLI output.</p>
+                  </div>
                 </div>
-              </section>
-            </div>
-          </section>
-
-          <section class="work-section reveal" id="checks" aria-labelledby="checks-title">
-            <div class="section-heading">
-              <h2 id="checks-title">Failure modes</h2>
-              <span>what the check reads</span>
-            </div>
-
-            <div class="check-strip">
-              <div class="check-cell"><span class="check-code">FR</span><strong>Freshness</strong><p>Stale results or a failed refresh never become a verdict.</p></div>
-              <div class="check-cell"><span class="check-code">SR</span><strong>Split</strong><p>Sample ratio mismatch is recomputed and checked upstream.</p></div>
-              <div class="check-cell"><span class="check-code">QZ</span><strong>Quarantine</strong><p>A small share is normal; a growing share invalidates the run.</p></div>
-              <div class="check-cell"><span class="check-code">CI</span><strong>Interval</strong><p>Lift alone is not a decision; the interval and expected loss matter.</p></div>
-            </div>
-
-            <div class="preflight-block" id="method">
-              <div class="preflight-head"><h3>Traffic estimate</h3><span>before launch</span></div>
-              <form id="preflight-form" novalidate>
-                <div class="field-grid compact">
-                  <div class="field"><label for="baseline">Baseline rate (%)</label><input id="baseline" type="number" min="0.1" max="99" step="0.1" value="5" /></div>
-                  <div class="field"><label for="mde">Minimum lift (%)</label><input id="mde" type="number" min="0.1" max="99" step="0.1" value="10" /></div>
-                  <div class="field"><label for="traffic">Visitors per day</label><input id="traffic" type="number" min="1" step="1" value="400" /></div>
-                  <div class="field"><label for="days-until">Days available</label><input id="days-until" type="number" min="1" step="1" value="2" /></div>
+                <p class="error-text" id="propose-error" hidden></p>
+                <div class="actions">
+                  <button class="btn_main_wrap is-primary" type="submit">
+                    <span class="btn_main_text">Generate PR spec</span>
+                    <span class="btn_main_arrow" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow">
+                        <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                      </svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow_abs">
+                        <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                      </svg>
+                    </span>
+                  </button>
                 </div>
-                <p class="error-text" id="preflight-error" hidden></p>
-                <button class="btn btn-secondary btn-full" type="submit">Estimate traffic</button>
               </form>
-              <div id="preflight-result" class="preflight-result" role="status" aria-live="polite"></div>
-            </div>
-          </section>
 
-          <section class="fixture-section reveal" id="demo" aria-labelledby="demo-title">
-            <div class="fixture-copy">
-              <h2 id="demo-title">Deterministic fixtures</h2>
-              <p>Run the same audit without a Flagsmith instance. No token, no network.</p>
+              <!-- Deterministic Offline Fixtures Bar -->
+              <div class="fixture_bar">
+                <div class="fixture_bar_head">
+                  <span class="mono_tag">OFFLINE FIXTURES (NO NETWORK / NO TOKEN)</span>
+                </div>
+                <div class="fixture_buttons">
+                  <button class="btn_main_wrap is-secondary" type="button" data-demo="fixed">
+                    <span class="btn_main_text">Healthy (TRUSTWORTHY)</span>
+                  </button>
+                  <button class="btn_main_wrap is-secondary" type="button" data-demo="broken">
+                    <span class="btn_main_text">Broken SRM (INVALID)</span>
+                  </button>
+                  <button class="btn_main_wrap is-secondary" type="button" data-demo="exposures">
+                    <span class="btn_main_text">Inspect Exposures</span>
+                  </button>
+                </div>
+              </div>
             </div>
-            <div class="fixture-actions">
-              <button class="btn btn-secondary" type="button" data-demo="broken">Audit broken experiment</button>
-              <button class="btn btn-secondary" type="button" data-demo="fixed">Audit healthy experiment</button>
-              <button class="btn btn-secondary" type="button" data-demo="exposures">Inspect exposures</button>
-            </div>
-          </section>
-        </main>
 
-        <footer class="footer-strip">
-          <span>toggletruth / read-only verification</span>
-          <a href="https://github.com/saswatdutta1310/toggletruth">repository ↗</a>
-        </footer>
+            <!-- Right: Signal Trace & Result Shell -->
+            <section class="result-shell" aria-labelledby="result-title">
+              <div class="result-bar">
+                <span>VERDICT STREAM / CLI DISPATCH</span>
+                <code class="result-tag" id="result-tag">idle</code>
+              </div>
+
+              <div class="result-body">
+                <div class="result-head">
+                  <div>
+                    <h2 id="result-title">Result</h2>
+                    <p id="result-subtitle">Select a fixture or run an audit to inspect telemetry.</p>
+                  </div>
+                </div>
+
+                <!-- Signature Signal Trace -->
+                <div class="result-trace" aria-label="Verdict signal trace: invalid, inconclusive, trustworthy">
+                  <span class="trace-label">invalid</span>
+                  <span class="trace-label">inconclusive</span>
+                  <span class="trace-label">trustworthy</span>
+                  <i class="trace-marker" aria-hidden="true"></i>
+                </div>
+
+                <p class="live-message" id="live-message" role="status" aria-live="polite"></p>
+
+                <div id="result-content" class="result-content">
+                  <div class="empty-state">
+                    <p>No audit executed yet in this session. Trigger a deterministic fixture or enter Flagsmith credentials.</p>
+                    <button class="btn_main_wrap is-secondary" type="button" data-demo="fixed">
+                      <span class="btn_main_text">Load healthy example</span>
+                    </button>
+                  </div>
+                </div>
+
+                <details class="raw-output" id="raw-output" hidden>
+                  <summary>
+                    <span>Raw CLI Output</span>
+                    <span class="raw-label" id="raw-label">json</span>
+                  </summary>
+                  <div class="code-wrap">
+                    <pre><code id="raw-code"></code></pre>
+                    <button class="copy-btn" type="button" id="copy-raw">Copy</button>
+                  </div>
+                </details>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3: METHOD & PRINCIPLES (About Architecture) ==================== -->
+      <!-- 3A: Brand Marquee Band -->
+      <section class="marquee_band u-theme-brand" aria-label="Verification principles ticker">
+        <div class="marquee_track" id="about-marquee-track">
+          <div class="marquee_content">
+            <span>INDEPENDENT BAYESIAN INFERENCE</span>
+            <span class="marquee_dot">•</span>
+            <span>SAMPLE RATIO MISMATCH GATE</span>
+            <span class="marquee_dot">•</span>
+            <span>ZERO RUNTIME DEPENDENCIES</span>
+            <span class="marquee_dot">•</span>
+            <span>QUARANTINE DRIFT AUDIT</span>
+            <span class="marquee_dot">•</span>
+            <span>READ-ONLY BY DESIGN</span>
+            <span class="marquee_dot">•</span>
+          </div>
+          <div class="marquee_content" aria-hidden="true">
+            <span>INDEPENDENT BAYESIAN INFERENCE</span>
+            <span class="marquee_dot">•</span>
+            <span>SAMPLE RATIO MISMATCH GATE</span>
+            <span class="marquee_dot">•</span>
+            <span>ZERO RUNTIME DEPENDENCIES</span>
+            <span class="marquee_dot">•</span>
+            <span>QUARANTINE DRIFT AUDIT</span>
+            <span class="marquee_dot">•</span>
+            <span>READ-ONLY BY DESIGN</span>
+            <span class="marquee_dot">•</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3B: Light Editorial About + Numbered Index + Principles Accordion -->
+      <section id="method" class="about_section u-theme-light">
+        <div class="about_hero_contain u-container">
+          <div class="about_hero_top">
+            <h2 class="g_heading about_display" data-gl-text="chars">Verify Before<br />You Ship.</h2>
+          </div>
+
+          <div class="about_hero_bottom u-grid-main">
+            <div class="about_hero_vol">
+              <p class="mono_tag">(Vol. 01 — Statistical Method)</p>
+            </div>
+            <div class="about_hero_text">
+              <p class="about_hero_para">
+                Dashboards rarely halt a bad rollout on their own. ToggleTruth implements the exact statistical
+                checks of Flagsmith's upstream experimentation engine in standalone TypeScript so CI pipelines and
+                engineers get reproducible, deterministic answers.
+              </p>
+
+              <ul class="about_hero_list">
+                <li class="about_hero_list_item">
+                  <span class="about_hero_list_num">01</span>
+                  <span class="about_hero_list_title">Freshness &amp; Warehouse Refresh Gate</span>
+                  <div class="div_line is-top"><div class="div_line_child is-dark" data-reveal-line></div></div>
+                </li>
+                <li class="about_hero_list_item">
+                  <span class="about_hero_list_num">02</span>
+                  <span class="about_hero_list_title">Chi-Square Sample Ratio Mismatch (p &gt; 0.001)</span>
+                  <div class="div_line is-top"><div class="div_line_child is-dark" data-reveal-line></div></div>
+                </li>
+                <li class="about_hero_list_item">
+                  <span class="about_hero_list_num">03</span>
+                  <span class="about_hero_list_title">Multi-Variant Quarantine Share Tracking</span>
+                  <div class="div_line is-top"><div class="div_line_child is-dark" data-reveal-line></div></div>
+                </li>
+                <li class="about_hero_list_item">
+                  <span class="about_hero_list_num">04</span>
+                  <span class="about_hero_list_title">95% Credible Interval &amp; Expected Loss Bound</span>
+                  <div class="div_line is-top"><div class="div_line_child is-dark" data-reveal-line></div></div>
+                  <div class="div_line is-btm"><div class="div_line_child is-dark" data-reveal-line></div></div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Interactive Principles Accordion (CRL PrincipleList) -->
+          <div class="principles_list_wrap" data-component="principlelist">
+            <div class="principles_top_label u-grid-main">
+              <span class="mono_tag">FAILURE MODES</span>
+              <span class="mono_tag principles_label_vol">HOVER OR SELECT TO INSPECT</span>
+            </div>
+
+            <div class="principles_items">
+              <article class="principles_li is-active" data-principle-list-item tabindex="0">
+                <div class="principles_row_head">
+                  <span class="principles_num">01</span>
+                  <h3 class="principles_title">Freshness</h3>
+                  <span class="principles_code">FR / GATE</span>
+                </div>
+                <div class="principles_medias_collection">
+                  <div class="principles_drawer_inner" data-principle-list-media>
+                    <p>
+                      Stale warehouse snapshots or a failed scheduled refresh never silently masquerade as live truth.
+                      If <code>lastErrorAt</code> is present or <code>asOf</code> exceeds <code>--max-age-hours</code>,
+                      ToggleTruth returns <strong>INVALID (exit 1)</strong> immediately.
+                    </p>
+                  </div>
+                </div>
+                <div class="div_line is-btm"><div class="div_line_child is-dark"></div></div>
+              </article>
+
+              <article class="principles_li" data-principle-list-item tabindex="0">
+                <div class="principles_row_head">
+                  <span class="principles_num">02</span>
+                  <h3 class="principles_title">Sample Split</h3>
+                  <span class="principles_code">SRM / χ²</span>
+                </div>
+                <div class="principles_medias_collection">
+                  <div class="principles_drawer_inner" data-principle-list-media>
+                    <p>
+                      Recomputes Pearson's chi-square goodness-of-fit against expected variant weights. When
+                      <code>p ≤ 0.001</code>, assignment bias or bot filtering skew invalidates the run—blocking false
+                      positives before they reach production.
+                    </p>
+                  </div>
+                </div>
+                <div class="div_line is-btm"><div class="div_line_child is-dark"></div></div>
+              </article>
+
+              <article class="principles_li" data-principle-list-item tabindex="0">
+                <div class="principles_row_head">
+                  <span class="principles_num">03</span>
+                  <h3 class="principles_title">Quarantine</h3>
+                  <span class="principles_code">QZ / DRIFT</span>
+                </div>
+                <div class="principles_medias_collection">
+                  <div class="principles_drawer_inner" data-principle-list-media>
+                    <p>
+                      Identities exposed to multiple variants during a session are quarantined by Flagsmith. A trace
+                      amount is expected during flag flips; an elevated share leaks cross-arm contamination and forces an
+                      <strong>INVALID</strong> verdict.
+                    </p>
+                  </div>
+                </div>
+                <div class="div_line is-btm"><div class="div_line_child is-dark"></div></div>
+              </article>
+
+              <article class="principles_li" data-principle-list-item tabindex="0">
+                <div class="principles_row_head">
+                  <span class="principles_num">04</span>
+                  <h3 class="principles_title">Bayesian Interval</h3>
+                  <span class="principles_code">CI / LOSS</span>
+                </div>
+                <div class="principles_medias_collection">
+                  <div class="principles_drawer_inner" data-principle-list-media>
+                    <p>
+                      Point lift alone is meaningless under low sample counts. ToggleTruth computes the 95% credible
+                      interval, chance to beat control, and expected loss if shipped—returning
+                      <strong>INCONCLUSIVE (exit 2)</strong> until uncertainty settles.
+                    </p>
+                  </div>
+                </div>
+                <div class="div_line is-btm"><div class="div_line_child is-dark"></div></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3C: Brand Use-Case Slider + Preflight Traffic Estimator (u-theme-brand) -->
+      <section id="preflight-section" class="use_case_section u-theme-brand">
+        <div class="use_case_container u-container">
+          <!-- CRL UseCaseSlide Component -->
+          <div class="uc_slider_block" data-component="usecaseslide">
+            <div class="uc_header_row">
+              <div>
+                <span class="mono_tag">DIAGNOSTIC SCENARIOS</span>
+                <h2 class="uc_heading_title">Exit Codes in Practice</h2>
+              </div>
+              <div class="uc_nav_controls">
+                <span class="uc_counter">
+                  <span data-uc-slide-current>1</span> / <span data-uc-slide-total>3</span>
+                </span>
+                <button type="button" class="btn_main_wrap is-secondary" data-uc-slide-prev-btn aria-label="Previous scenario">
+                  <span class="btn_main_arrow is-left" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow">
+                      <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow_abs">
+                      <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                    </svg>
+                  </span>
+                </button>
+                <button type="button" class="btn_main_wrap is-secondary" data-uc-slide-next-btn aria-label="Next scenario">
+                  <span class="btn_main_arrow" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow">
+                      <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow_abs">
+                      <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="uc_progress_track">
+              <div class="uc_progress_fill" data-uc-slide-progress-bar></div>
+            </div>
+
+            <div class="uc_slide_list">
+              <div class="uc_slide_item is-active">
+                <div class="uc_slide_grid">
+                  <div class="uc_slide_meta">
+                    <span class="uc_badge is-lime" data-uc-slide-number>EXIT 0 · TRUSTWORTHY</span>
+                    <h3 data-uc-slide-title>invite_cta / outcome_first</h3>
+                    <p class="uc_slide_artist" data-uc-slide-artist>SRM p = 0.9271 · 0 quarantined</p>
+                  </div>
+                  <blockquote class="uc_slide_quote" data-uc-slide-quote>
+                    “Lift +86.5% (95% CI: 23.9% to 149.1%), 99.7% chance to win, expected loss 0.03% of lift. Safe to
+                    gate CI/CD deployment.”
+                  </blockquote>
+                </div>
+              </div>
+
+              <div class="uc_slide_item">
+                <div class="uc_slide_grid">
+                  <div class="uc_slide_meta">
+                    <span class="uc_badge is-danger" data-uc-slide-number>EXIT 1 · INVALID</span>
+                    <h3 data-uc-slide-title>checkout_v2 / broken_split</h3>
+                    <p class="uc_slide_artist" data-uc-slide-artist>SRM p &lt; 1e-6 · Skewed assignment</p>
+                  </div>
+                  <blockquote class="uc_slide_quote" data-uc-slide-quote>
+                    “Traffic split diverged beyond p = 0.001. Inference is withheld automatically so teams never ship on
+                    corrupted assignment telemetry.”
+                  </blockquote>
+                </div>
+              </div>
+
+              <div class="uc_slide_item">
+                <div class="uc_slide_grid">
+                  <div class="uc_slide_meta">
+                    <span class="uc_badge is-warn" data-uc-slide-number>EXIT 2 · INCONCLUSIVE</span>
+                    <h3 data-uc-slide-title>preflight / power_check</h3>
+                    <p class="uc_slide_artist" data-uc-slide-artist>Sample size horizon · Before launch</p>
+                  </div>
+                  <blockquote class="uc_slide_quote" data-uc-slide-quote>
+                    “At 5% baseline and 10% MDE with 400 daily visitors, you need 16,818 exposures per arm (84.1 days)—run
+                    preflight before flipping the flag.”
+                  </blockquote>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preflight Traffic Estimator Panel -->
+          <div class="preflight_card">
+            <div class="preflight-head">
+              <div>
+                <span class="mono_tag">PREFLIGHT / SAMPLE SIZE CALCULATOR</span>
+                <h3>Estimate Traffic Before Launch</h3>
+              </div>
+              <span class="mono_tag">TWO-PROPORTION POWER</span>
+            </div>
+
+            <form id="preflight-form" novalidate>
+              <div class="field-grid compact">
+                <div class="field">
+                  <label for="baseline">Baseline rate (%)</label>
+                  <input id="baseline" type="number" min="0.1" max="99" step="0.1" value="5" />
+                </div>
+                <div class="field">
+                  <label for="mde">Minimum lift (%)</label>
+                  <input id="mde" type="number" min="0.1" max="99" step="0.1" value="10" />
+                </div>
+                <div class="field">
+                  <label for="traffic">Visitors per day</label>
+                  <input id="traffic" type="number" min="1" step="1" value="400" />
+                </div>
+                <div class="field">
+                  <label for="days-until">Days available</label>
+                  <input id="days-until" type="number" min="1" step="1" value="2" />
+                </div>
+              </div>
+
+              <p class="error-text" id="preflight-error" hidden></p>
+
+              <div class="preflight_actions">
+                <button class="btn_main_wrap is-primary" type="submit">
+                  <span class="btn_main_text">Estimate traffic</span>
+                  <span class="btn_main_arrow" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow">
+                      <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9" fill="none" class="btn_arrow_abs">
+                      <path d="M6.928 8.928L5.968 8.032L8.72 5.104H0V3.808H8.72L5.968 0.88L6.928 0L11.056 4.464L6.928 8.928Z" fill="currentColor" />
+                    </svg>
+                  </span>
+                </button>
+                <div id="preflight-result" class="preflight-result" role="status" aria-live="polite"></div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== SECTION 4: OBSIDIAN FOOTER & LETTER PILE PLAYGROUND ==================== -->
+    <footer class="footer_section u-theme-dark" data-component="footerswitch">
+      <div class="footer_container u-container">
+        <div class="footer_top_grid">
+          <div class="footer_brand_col">
+            <p class="mono_tag">TOGGLETRUTH® / READ-ONLY EXPERIMENT INTEGRITY</p>
+            <p class="footer_note">
+              Independent CLI &amp; local console for self-hosted Flagsmith. No runtime dependencies, no telemetry, no
+              stored tokens.
+            </p>
+            <div class="footer_switch_row">
+              <button type="button" data-footer-switch-des-btn class="footer_switch_btn is-active">CLI</button>
+              <span class="footer_switch_x">×</span>
+              <button type="button" data-footer-switch-dev-btn class="footer_switch_btn">API</button>
+            </div>
+          </div>
+
+          <div class="footer_links_col">
+            <div data-footer-switch-des-link class="footer_switch_group is-active">
+              <div class="footer_group_head">
+                <span class="mono_tag">CLI COMMANDS</span>
+                <div class="div_line is-footer-link"><div class="div_line_child"></div></div>
+              </div>
+              <ul class="footer_link_list">
+                <li><a href="#audit" data-underline><code>toggletruth check --demo --scenario fixed</code></a></li>
+                <li><a href="#audit" data-underline><code>toggletruth exposures --demo</code></a></li>
+                <li><a href="#preflight-section" data-underline><code>toggletruth preflight --baseline 0.05</code></a></li>
+                <li><a href="#audit" data-underline><code>toggletruth propose --flag invite_cta</code></a></li>
+              </ul>
+            </div>
+
+            <div data-footer-switch-dev-link class="footer_switch_group">
+              <div class="footer_group_head">
+                <span class="mono_tag">LOCAL CONSOLE ENDPOINTS &amp; SOURCE</span>
+                <div class="div_line is-footer-link"><div class="div_line_child"></div></div>
+              </div>
+              <ul class="footer_link_list">
+                <li><span class="mono_plain">GET /api/config — token presence &amp; API URL</span></li>
+                <li><span class="mono_plain">POST /api/run — whitelisted CLI dispatch</span></li>
+                <li>
+                  <a href="https://github.com/saswatdutta1310/toggletruth" target="_blank" rel="noreferrer" data-underline>
+                    github.com/saswatdutta1310/toggletruth ↗
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- CRL Signature Interactive 2D Physics Letter Playground -->
+        <div class="letter_pile_wrap" data-component="letterpile">
+          <div class="letter_pile_bar">
+            <span class="mono_tag">INTERACTIVE PHYSICS PLAYGROUND — DRAG OR TOSS LETTERS</span>
+            <button type="button" class="copy-btn" id="reset-pile-btn">Drop Again</button>
+          </div>
+          <div class="letter_pile_stage" id="letter-pile-stage">
+            <canvas id="letter-pile-canvas" aria-label="Interactive physics letter playground spelling TOGGLETRUTH"></canvas>
+            <div class="letter_pile_static_fallback" aria-hidden="true">TOGGLETRUTH</div>
+          </div>
+        </div>
+
+        <div class="footer_bottom_strip">
+          <span>© 2026 ToggleTruth®</span>
+          <span>MIT License · Self-Hosted Flagsmith</span>
+        </div>
       </div>
-    </div>
+    </footer>
 
     <script type="module" src="/app.js"></script>
   </body>
