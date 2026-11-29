@@ -47,17 +47,15 @@ in-process, so it cannot fail because of WiFi or Docker problems.
 
 ## Pre-submit checklist
 
-- [ ] PR #1 merged; `main` contains the code and CI passes.
+- [ ] `main` contains the code and CI passes.
 - [ ] Video recorded and uploaded/linked with the submission.
 - [ ] README setup steps followed once from a clean clone.
 - [ ] No token, key or credential in the repo (scan already passed).
-- [ ] `DISCLOSURE.md` and `docs/ISSUE-ANALYSIS.md` left in place — they show the
-      repro, isolation, root cause and fix, which is what the scorecard rewards.
+- [ ] `DISCLOSURE.md` and `docs/VERIFICATION.md` left in place as the evidence.
 
 ## Honest boundary
 
-A live self-hosted Flagsmith instance was not exercised in the build environment
-(Docker unavailable). The results payload adapter fails loudly on unknown shapes
-instead of guessing numbers. If you run the live check before submitting and the
-payload shape differs, add one adapter branch, commit it to the `bot/` branch, open
-a follow-up PR, and merge it — do not push to `main` directly.
+A live self-hosted Flagsmith instance was exercised successfully; the observed output
+is in `docs/VERIFICATION.md`. The results payload adapter fails loudly on unknown
+shapes instead of guessing numbers. If another instance returns a different shape,
+add one adapter branch, test it locally, commit to `main` and push.

@@ -7,12 +7,9 @@ traffic split is broken and whose identities were contaminated. ToggleTruth read
 experiment results from **your** self-hosted Flagsmith, recomputes the statistics
 independently, and returns a verdict you can put in a CI gate.
 
-Submitting to Toggle Wars? See [SUBMISSION.md](SUBMISSION.md) for the required action,
-demo script and submission checklist. For the multi-track decision and the resource
-research behind it, see [docs/MULTI-TRACK-STRATEGY.md](docs/MULTI-TRACK-STRATEGY.md).
-Clean-clone evidence is in [docs/VERIFICATION.md](docs/VERIFICATION.md).
-The related-project research behind the latest checks is in
-[docs/RELATED-PROJECTS.md](docs/RELATED-PROJECTS.md).
+Submitting to Toggle Wars? See [SUBMISSION.md](SUBMISSION.md) for the demo script
+and submission checklist. Clean-clone and live-run evidence is in
+[docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## What it does
 
@@ -33,7 +30,7 @@ The verdict is based on checks that upstream Flagsmith itself implements:
 | Sample ratio mismatch (chi-squared survival) | `api/experimentation/stats.py::srm_p_value` |
 | Quarantined identities exposed to multiple variants | `api/experimentation/results_query.py::exposures_cte` |
 
-Ported at Flagsmith commit `f4de7145` (v2.295.2). See `docs/ISSUE-ANALYSIS.md`.
+Ported at Flagsmith commit `f4de7145` (v2.295.2).
 
 ## Install
 
