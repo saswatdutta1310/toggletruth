@@ -15,6 +15,9 @@ research behind it, see [docs/MULTI-TRACK-STRATEGY.md](docs/MULTI-TRACK-STRATEGY
 
 - `check` — audits one experiment and returns `TRUSTWORTHY`, `INCONCLUSIVE` or `INVALID`.
 - `preflight` — estimates the traffic an experiment needs before you start it.
+- A minimal Track 01 app lives in [`examples/ab-test-app`](examples/ab-test-app/README.md)
+
+  and runs one real experiment so the same repo can also be entered in that track.
 
 The verdict is based on checks that upstream Flagsmith itself implements:
 
