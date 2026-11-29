@@ -94,9 +94,15 @@ export function audit(input: AuditInput): AuditResult {
       `Sample ratio mismatch: p=${formatP(srm)} (threshold ${SRM_THRESHOLD}). The traffic split does not match the configured weights.`,
     );
   }
-  if (input.quarantined > 0) {
+  // Upstream says a small number of quarantined identities is normal; only a
+  // growing share means users are slipping between variations.
+  const totalIdentities =
+    variants.reduce((sum, variant) => sum + variant.n, 0) + input.quarantined;
+  const quarantineRatio =
+    totalIdentities > 0 ? input.quarantined / totalIdentities : 0;
+  if (quarantineRatio > 0.01) {
     reasons.push(
-      `${input.quarantined} identities were exposed to more than one variant and were quarantined.`,
+      `${input.quarantined} identities (${(quarantineRatio * 100).toFixed(1)}%) were exposed to more than one variant and were quarantined. A small number is normal; this is not.`,
     );
   }
   if (reasons.length > 0) {
@@ -145,7 +151,7 @@ export function audit(input: AuditInput): AuditResult {
       verdict: "TRUSTWORTHY",
       exitCode: 0,
       reasons: [
-        `Split is healthy, no quarantined identities, and the interval clears zero with ${(inference.chanceToWin * 100).toFixed(1)}% chance to win.`,
+        `Split is healthy, no significant quarantine, and the interval clears zero with ${(inference.chanceToWin * 100).toFixed(1)}% chance to win.${quarantineRatio > 0 ? ` ${input.quarantined} quarantined identities (${(quarantineRatio * 100).toFixed(2)}%) is within the normal range.` : ""}`,
       ],
     };
   }

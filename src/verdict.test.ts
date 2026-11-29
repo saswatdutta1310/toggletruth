@@ -54,7 +54,13 @@ test("a failed refresh does not produce a verdict from the last good payload", (
   assert.ok(result.reasons.some((reason) => reason.includes("refresh failed")));
 });
 
-test("quarantined identities alone invalidate an otherwise clean experiment", () => {
+test("one quarantined identity is normal and does not invalidate", () => {
   const result = audit({ ...fixedExperiment, quarantined: 1 });
+  assert.equal(result.verdict, "TRUSTWORTHY");
+});
+
+test("a growing quarantined share invalidates an otherwise clean experiment", () => {
+  const result = audit({ ...fixedExperiment, quarantined: 500 });
   assert.equal(result.verdict, "INVALID");
+  assert.ok(result.reasons.some((reason) => reason.includes("500 identities")));
 });
