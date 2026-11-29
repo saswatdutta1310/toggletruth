@@ -15,6 +15,9 @@ and submission checklist. Clean-clone and live-run evidence is in
 
 - `check` — audits one experiment and returns `TRUSTWORTHY`, `INCONCLUSIVE` or `INVALID`.
 - `preflight` — estimates the traffic an experiment needs before you start it.
+- A local **web console** at [`web/`](web/README.md) wraps the same CLI: enter a
+  connection, read the verdict with its integrity ledger, inspect exposures and
+  estimate traffic without leaving the browser.
 - A minimal Track 01 app lives in [`examples/ab-test-app`](examples/ab-test-app/README.md)
 
   and runs one real experiment so the same repo can also be entered in that track.
@@ -42,7 +45,7 @@ Install from source (the npm package is not published yet):
 git clone https://github.com/saswatdutta1310/toggletruth.git
 cd toggletruth
 npm install
-npm run check       # typecheck, build, 46 tests
+npm run check       # typecheck, build, 53 tests
 npm link
 ```
 
@@ -95,6 +98,28 @@ flag: invite_cta  as of 2026-11-27T18:00:00Z
 ```
 
 Add `--json` for machine-readable output.
+
+## Web console
+
+A local browser console uses the same CLI module — it does not reimplement the
+statistics:
+
+```bash
+npm run ui
+# open http://127.0.0.1:4173
+```
+
+Enter the API URL, environment key and experiment id, then choose **Run check** or
+**View exposures**. The result panel shows the verdict, an integrity ledger
+(freshness, split, quarantine, interval), the measured metrics and the raw CLI
+output. The preflight form and deterministic demo buttons work without a Flagsmith
+instance.
+
+Set `FLAGSMITH_TOKEN` and `FLAGSMITH_API_URL` before `npm run ui` to prefill the
+connection, or type a token into the form. The token is sent only in the POST body
+for that request and is never stored, logged or displayed again. The server bind is
+`127.0.0.1` by default; set `HOST` and `PORT` to change it. Visual tokens and
+component rules are in [DESIGN.md](DESIGN.md).
 
 ### Deterministic demo (no server needed)
 

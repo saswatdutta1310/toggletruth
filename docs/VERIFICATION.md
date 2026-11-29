@@ -17,9 +17,10 @@ cd examples/ab-test-app && npm install --no-audit --no-fund && npm test
 Observed:
 
 - `npm install` — added 3 packages.
-- `npm run check` — typecheck and build exited 0; **35/35 tests passed**, 0 failed.
+- `npm run check` — typecheck and build exited 0; **53/53 tests passed**, 0 failed.
+  That total includes 47 CLI tests and 6 web-console server tests.
 - `npm run demo` — exit 0, all **6** section markers printed.
-- Example app — **4/4 tests passed**, 0 failed.
+- Example app — **5/5 tests passed**, 0 failed.
 
 ## GitHub Actions
 
@@ -36,9 +37,9 @@ No token-shaped literals or private-key headers in tracked source (excluding
 
 ## Package contents
 
-`npm pack --dry-run` after packaging exclusions: 24 files, 16.9 kB, and no compiled
-test files in the tarball. The published surface is the CLI, its types, README,
-LICENSE, DISCLOSURE, demo script and GitHub Action.
+`npm pack --dry-run` after packaging exclusions: 29 files, 32.8 kB, and no compiled
+test files in the tarball. The published surface is the CLI, its types, the web
+console, DESIGN.md, README, LICENSE, DISCLOSURE, demo script and GitHub Action.
 
 ## Live Flagsmith run (observed 2026-11-29 09:00–09:35 UTC)
 
@@ -71,6 +72,19 @@ run was replaced by a biased simulated traffic run (`CONTROL_RATE=0.05`,
 `demo.mp4` (approx 133 s) is rendered from the real demo transcript plus the live
 check and exposures output above, by `scripts/render-demo-video.py`. A frame was
 inspected at 1280x720 and the text wraps without clipping.
+
+## Web console (observed 2026-11-29 16:25 IST)
+
+`npm run ui` served the console at `127.0.0.1:4173`. Captures were reviewed at
+1440x900, 768x1024 and 375x812; no horizontal overflow at any width. Observed
+interactions: validation on empty environment/experiment, deterministic healthy
+(`TRUSTWORTHY`) and broken (`INVALID`) audits, exposures demo, and preflight estimate
+`NOT ON TRACK` with 16818 exposures per arm / 84.1 days. Both submit buttons return
+to their original labels after completion. `prefers-reduced-motion: reduce` was
+emulated: reveal opacity was 1 and the scroll-progress animation was `none`.
+Two defects found in this pass were fixed and re-observed: the preflight form sent
+percentages instead of fractions, and the pending label was cached as the button's
+original text. The header was also changed from translucent to solid.
 
 ## Not verified here
 
