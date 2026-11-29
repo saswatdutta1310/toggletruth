@@ -82,18 +82,40 @@ function send(res, status, payload, type = "application/json; charset=utf-8") {
   res.end(typeof payload === "string" ? payload : JSON.stringify(payload));
 }
 
-async function readBody(req) {
-  let raw = "";
-  for await (const chunk of req) {
-    raw += chunk;
-    if (raw.length > 16000) throw new BadRequest("Request too large.");
-  }
+const MAX_BODY_BYTES = 16000;
+
+function parseJsonBody(raw) {
+  if (raw.length > MAX_BODY_BYTES) throw new BadRequest("Request too large.");
   if (!raw) return {};
   try {
     return JSON.parse(raw);
   } catch {
     throw new BadRequest("Malformed JSON.");
   }
+}
+
+async function readBody(req) {
+  // Serverless runtimes such as Vercel pre-parse JSON into req.body after draining the stream.
+  if (req.body !== undefined) {
+    if (typeof req.body === "string") return parseJsonBody(req.body);
+    if (Buffer.isBuffer(req.body)) {
+      if (req.body.byteLength > MAX_BODY_BYTES) throw new BadRequest("Request too large.");
+      return parseJsonBody(req.body.toString("utf8"));
+    }
+    if (req.body && typeof req.body === "object") {
+      if (JSON.stringify(req.body).length > MAX_BODY_BYTES) {
+        throw new BadRequest("Request too large.");
+      }
+      return req.body;
+    }
+    return req.body;
+  }
+  let raw = "";
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > MAX_BODY_BYTES) throw new BadRequest("Request too large.");
+  }
+  return parseJsonBody(raw);
 }
 
 function staticPath(pathname) {
@@ -109,27 +131,43 @@ function staticPath(pathname) {
   return target;
 }
 
-export async function handleRequest(req, res) {
-  const url = new URL(req.url ?? "/", "http://localhost");
-  if (url.pathname === "/api/config" && req.method === "GET") {
-    send(res, 200, {
-      tokenConfigured: Boolean(process.env.FLAGSMITH_TOKEN),
-      apiUrl: process.env.FLAGSMITH_API_URL ?? "",
-    });
+export async function handleConfig(req, res) {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    send(res, 405, { error: "Method not allowed." });
     return;
   }
-  if (url.pathname === "/api/run" && req.method === "POST") {
-    try {
-      const argv = buildArgv(await readBody(req));
-      const result = await run(argv);
-      send(res, 200, result);
-    } catch (error) {
-      if (error instanceof BadRequest) {
-        send(res, 400, { error: error.message });
-        return;
-      }
-      send(res, 500, { error: "The audit could not be completed." });
+  send(res, 200, {
+    tokenConfigured: Boolean(process.env.FLAGSMITH_TOKEN),
+    apiUrl: process.env.FLAGSMITH_API_URL ?? "",
+  });
+}
+
+export async function handleRun(req, res) {
+  if (req.method !== "POST") {
+    send(res, 405, { error: "Method not allowed." });
+    return;
+  }
+  try {
+    const argv = buildArgv(await readBody(req));
+    const result = await run(argv);
+    send(res, 200, result);
+  } catch (error) {
+    if (error instanceof BadRequest) {
+      send(res, 400, { error: error.message });
+      return;
     }
+    send(res, 500, { error: "The audit could not be completed." });
+  }
+}
+
+export async function handleRequest(req, res) {
+  const url = new URL(req.url ?? "/", "http://localhost");
+  if (url.pathname === "/api/config") {
+    await handleConfig(req, res);
+    return;
+  }
+  if (url.pathname === "/api/run") {
+    await handleRun(req, res);
     return;
   }
   if (req.method !== "GET" && req.method !== "HEAD") {

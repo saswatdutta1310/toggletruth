@@ -1,6 +1,26 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "./server.js";
+import configHandler from "../api/config.js";
+import runHandler from "../api/run.js";
+
+async function invokeHandler(handler, req) {
+  let status = 0;
+  let body = "";
+  await new Promise((resolve, reject) => {
+    const res = {
+      writeHead(code) {
+        status = code;
+      },
+      end(chunk = "") {
+        body += Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk);
+        resolve();
+      },
+    };
+    Promise.resolve(handler(req, res)).catch(reject);
+  });
+  return { status, json: () => JSON.parse(body) };
+}
 
 let server;
 let base;
@@ -76,4 +96,26 @@ test("rejects unsupported commands and flags", async () => {
     body: JSON.stringify({ command: "check", flags: { "shell-command": "id" } }),
   });
   assert.equal(unknownFlag.status, 400);
+});
+
+test("serverless handlers support pre-parsed bodies and enforce methods", async () => {
+  const cfg = await invokeHandler(configHandler, { method: "GET" });
+  assert.equal(cfg.status, 200);
+  assert.equal(typeof cfg.json().tokenConfigured, "boolean");
+
+  const badMethod = await invokeHandler(configHandler, { method: "POST" });
+  assert.equal(badMethod.status, 405);
+
+  const runOk = await invokeHandler(runHandler, {
+    method: "POST",
+    body: { command: "check", flags: { demo: true, scenario: "fixed", json: true } },
+  });
+  assert.equal(runOk.status, 200);
+  assert.equal(JSON.parse(runOk.json().stdout).verdict, "TRUSTWORTHY");
+
+  const runTooBig = await invokeHandler(runHandler, {
+    method: "POST",
+    body: { command: "check", flags: { scenario: "x".repeat(16001) } },
+  });
+  assert.equal(runTooBig.status, 400);
 });
