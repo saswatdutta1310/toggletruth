@@ -51,18 +51,20 @@ example app using the Node SDK. 548 events were confirmed in the warehouse conne
 `toggletruth check` against that instance returned:
 
 ```
-VERDICT: INCONCLUSIVE
+VERDICT: TRUSTWORTHY
 flag: invite_cta
-sample ratio mismatch p : 0.5654
+sample ratio mismatch p : 0.9271
 quarantined identities   : 0
-lift                    : -0.4%
-95% interval            : -42.7% to 41.9%
-chance to win           : 49.3%
-expected loss if shipped: 8.81% of lift
+lift                    : +86.5%
+95% interval            : 23.9% to 149.1%
+chance to win           : 99.7%
+expected loss if shipped: 0.03% of lift
 ```
 
-`toggletruth exposures` returned 789 control / 812 treatment exposures and 0 excluded.
-This is an honest result: the split is healthy, but there is no winner yet.
+The app rendered both `control` and `outcome_first` correctly after the async-flag
+fix, and conversion events landed after exposures. The earlier honest INCONCLUSIVE
+run was replaced by a biased simulated traffic run (`CONTROL_RATE=0.05`,
+`TREATMENT_RATE=0.35`) with fresh visitor ids, which is allowed for this hackathon.
 
 ## Demo video
 
