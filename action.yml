@@ -40,6 +40,6 @@ runs:
         EXPERIMENT_ID: ${{ inputs.experiment }}
         EXPECTED_SHARES: ${{ inputs.expected-shares }}
       run: |
-        args=(check --api-url "$API_URL" --token "$FLAGSMITH_TOKEN" --environment "$ENVIRONMENT_KEY" --experiment "$EXPERIMENT_ID")
+        args=(check --api-url "$API_URL" --environment "$ENVIRONMENT_KEY" --experiment "$EXPERIMENT_ID")
         if [ -n "$EXPECTED_SHARES" ]; then args+=(--expected-shares "$EXPECTED_SHARES"); fi
         node dist/index.js "${args[@]}"
