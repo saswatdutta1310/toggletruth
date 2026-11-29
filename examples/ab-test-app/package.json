@@ -1,0 +1,15 @@
+{
+  "name": "toggletruth-ab-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal Track 01 app: one multivariate flag, one conversion event.",
+  "scripts": {
+    "start": "node server.js",
+    "traffic": "node traffic.js",
+    "test": "node --test *.test.js"
+  },
+  "dependencies": {
+    "@flagsmith/flagsmith": "^12.4.0"
+  }
+}
