@@ -89,8 +89,14 @@ export function audit(input: AuditInput): AuditResult {
     return { ...base, verdict: "INCONCLUSIVE", exitCode: 2, reasons: freshness };
   }
 
+  // A binary/occurrence metric has sumSquares === sum. Only there does "5
+  // conversions" mean anything; a sum metric of 3.5 is not low traffic.
   const collecting = variants.filter(
-    (variant) => variant.n < 50 || variant.sum < 5,
+    (variant) =>
+      variant.n < 50 ||
+      (Number.isInteger(variant.sum) &&
+        variant.sumSquares === variant.sum &&
+        variant.sum < 5),
   );
   if (collecting.length > 0) {
     return {

@@ -72,6 +72,18 @@ test("small samples report Collecting data instead of a verdict", () => {
   assert.ok(result.reasons.some((reason) => reason.includes("Collecting data")));
 });
 
+test("a value metric with a small sum is not mistaken for low conversions", () => {
+  const result = audit({
+    featureName: "revenue",
+    quarantined: 0,
+    variants: [
+      { name: "control", n: 100, sum: 3, sumSquares: 100 },
+      { name: "treatment", n: 100, sum: 4, sumSquares: 100 },
+    ],
+  });
+  assert.ok(!result.reasons.some((reason) => reason.includes("Collecting data")));
+});
+
 test("a growing quarantined share invalidates an otherwise clean experiment", () => {
   const result = audit({ ...fixedExperiment, quarantined: 500 });
   assert.equal(result.verdict, "INVALID");
