@@ -116,6 +116,25 @@ test("adaptExposures fails loudly on an unknown shape", () => {
   assert.throws(() => adaptExposures({ mystery: true }), /Unsupported exposures/);
 });
 
+test("adaptPayload accepts upstream ResultsSummary with metrics and sum_squares", () => {
+  const input = adaptPayload({
+    srm_p_value: 1,
+    metrics: [
+      {
+        metric_id: 1,
+        variants: {
+          control: { n: 2000, sum: 100, sum_squares: 100 },
+          outcome_first: { n: 2000, sum: 140, sum_squares: 140 },
+        },
+      },
+    ],
+  });
+  assert.equal(input.variants.length, 2);
+  assert.equal(input.variants[0].sumSquares, 100);
+  assert.equal(input.variants[1].name, "outcome_first");
+  assert.equal(input.upstreamSrm, 1);
+});
+
 test("adaptPayload reads a results payload and fails loudly on an unknown shape", () => {
   const input = adaptPayload({
     variants: [

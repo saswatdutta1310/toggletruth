@@ -194,13 +194,25 @@ export function adaptPayload(
 
   const rawVariants =
     root.variants ?? root.results ?? root.data ?? root.experiments;
-  if (!Array.isArray(rawVariants)) {
+  // Upstream ResultsSummary stores variants as a name-keyed map inside metrics[0].
+  let candidates: unknown = rawVariants;
+  if (!Array.isArray(candidates) && Array.isArray(root.metrics)) {
+    const firstMetric = asRecord(root.metrics[0]);
+    const named = firstMetric ? asRecord(firstMetric.variants) : null;
+    if (named) {
+      candidates = Object.entries(named).map(([name, stats]) => ({
+        name,
+        ...(asRecord(stats) ?? {}),
+      }));
+    }
+  }
+  if (!Array.isArray(candidates)) {
     throw new Error(
       `Unsupported Flagsmith results payload. Top-level keys: ${Object.keys(root).join(", ")}. Please open an issue with these keys.`,
     );
   }
 
-  const variants = rawVariants
+  const variants = candidates
     .map(toVariant)
     .filter((variant): variant is VariantStat => variant !== null);
   if (variants.length < 2) {
@@ -218,6 +230,10 @@ export function adaptPayload(
     variants,
     quarantined: Number(root.quarantined ?? root.quarantined_count ?? 0),
     expectedShares,
+    upstreamSrm:
+      typeof root.srm_p_value === "number" && Number.isFinite(root.srm_p_value)
+        ? root.srm_p_value
+        : undefined,
     asOf: root.as_of ? String(root.as_of) : undefined,
   };
 }

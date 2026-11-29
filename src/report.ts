@@ -10,6 +10,9 @@ export function renderText(result: AuditResult): string {
   lines.push("");
   lines.push(`  sample ratio mismatch p : ${result.srm === null ? "n/a" : formatP(result.srm)}`);
   lines.push(`  quarantined identities   : ${result.quarantined}`);
+  if (typeof result.upstreamSrm === "number") {
+    lines.push(`  upstream SRM p           : ${formatP(result.upstreamSrm)}`);
+  }
   if (result.inference) {
     lines.push(
       `  lift (${result.control} -> ${result.treatment}) : ${(result.inference.lift * 100).toFixed(1)}%`,

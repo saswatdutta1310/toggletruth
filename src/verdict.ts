@@ -16,6 +16,7 @@ export interface AuditInput {
   lastErrorAt?: string;
   maxAgeHours?: number;
   minLift?: number;
+  upstreamSrm?: number;
 }
 
 export type Verdict = "TRUSTWORTHY" | "INCONCLUSIVE" | "INVALID";
@@ -28,6 +29,7 @@ export interface AuditResult {
   quarantined: number;
   inference: Inference | null;
   expectedLoss?: number | null;
+  upstreamSrm?: number;
   control: string;
   treatment: string;
   featureName: string;
@@ -61,6 +63,7 @@ export function audit(input: AuditInput): AuditResult {
     treatment: "none",
     featureName: input.featureName,
     asOf: input.asOf,
+    upstreamSrm: input.upstreamSrm,
   };
 
   if (variants.length < 2) {
@@ -122,6 +125,14 @@ export function audit(input: AuditInput): AuditResult {
     variants.reduce((sum, variant) => sum + variant.n, 0) + input.quarantined;
   const quarantineRatio =
     totalIdentities > 0 ? input.quarantined / totalIdentities : 0;
+  if (
+    input.upstreamSrm !== undefined &&
+    input.upstreamSrm < SRM_THRESHOLD
+  ) {
+    reasons.push(
+      `Upstream reported SRM p=${formatP(input.upstreamSrm)}. Do not act on the result even though the independent recomputation did not flag it.`,
+    );
+  }
   if (quarantineRatio > 0.01) {
     reasons.push(
       `${input.quarantined} identities (${(quarantineRatio * 100).toFixed(1)}%) were exposed to more than one variant and were quarantined. A small number is normal; this is not.`,

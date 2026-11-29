@@ -97,6 +97,12 @@ test("a lift below the shipping threshold is reported as inconclusive", () => {
   assert.match(result.reasons.join(" "), /shipping threshold/);
 });
 
+test("an upstream SRM warning fails closed even if our recomputation is clean", () => {
+  const result = audit({ ...fixedExperiment, upstreamSrm: 0.0001 });
+  assert.equal(result.verdict, "INVALID");
+  assert.match(result.reasons.join(" "), /Upstream reported SRM/);
+});
+
 test("a growing quarantined share invalidates an otherwise clean experiment", () => {
   const result = audit({ ...fixedExperiment, quarantined: 500 });
   assert.equal(result.verdict, "INVALID");
