@@ -41,8 +41,9 @@ submission. I cannot perform either action under the active grant.
 | 2:00–2:15 | `node dist/index.js propose --request "Test two pricing headlines"`. Show `APPROVAL REQUIRED`, then the same command with `--approve` showing `APPROVED` — the human gate. |
 | 2:15–2:30 | Show the self-hosted Flagsmith instance and the API endpoints the tool calls. Close on the repo and README. |
 
-Record this before Sunday. The demo is fully in-process, so it cannot fail because of
-network or Docker problems.
+Record this before Sunday. Run `npm run demo` to execute all six sections in order with
+the exact output above; it needs no server, network or credentials. The demo is fully
+in-process, so it cannot fail because of WiFi or Docker problems.
 
 ## Pre-submit checklist
 

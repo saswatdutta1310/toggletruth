@@ -173,7 +173,7 @@ See `DISCLOSURE.md` for scope, data handling and AI-ass disclosure.
 ```bash
 npm install
 npm run check        # typecheck -> build -> tests
-npm run demo         # broken scenario
+npm run demo         # the full deterministic six-section demo for recording
 ```
 
 Tests are colocated with source and run from `dist/`. Source files import with explicit

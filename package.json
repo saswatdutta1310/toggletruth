@@ -11,13 +11,14 @@
     "README.md",
     "LICENSE",
     "DISCLOSURE.md",
+    "demo.sh",
     "action.yml"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test dist/*.test.js",
-    "demo": "npm run build && node dist/index.js check --demo broken",
+    "demo": "bash demo.sh",
     "check": "npm run typecheck && npm run build && npm test"
   },
   "license": "MIT",
