@@ -37,7 +37,7 @@ No token-shaped literals or private-key headers in tracked source (excluding
 
 ## Package contents
 
-`npm pack --dry-run` after packaging exclusions: 29 files, 34.6 kB, and no compiled
+`npm pack --dry-run` after packaging exclusions: 29 files, 33.5 kB, and no compiled
 test files in the tarball. The published surface is the CLI, its types, the web
 console, DESIGN.md, README, LICENSE, DISCLOSURE, demo script and GitHub Action.
 
@@ -86,24 +86,23 @@ Two defects found in this pass were fixed and re-observed: the preflight form se
 percentages instead of fractions, and the pending label was cached as the button's
 original text. The header was also changed from translucent to solid.
 
-## Reference-driven redesign (observed 2026-11-29 17:10 IST)
+## Instrument console redesign (observed 2026-11-29 17:40 IST)
 
-A user-supplied portfolio reference was opened in a browser and its runtime tokens
-were extracted into `DESIGN.md`: paper `#F1EEE6`, ink `#101312`, cobalt `#2548D8`,
-heavy grotesque display with tight tracking, mono micro-labels, hairline rules,
-numbered index rows, framed specimen panels and a dark closing band. No reference
-name, artwork, portrait, section names or copy entered the product. A trace search
-outside `DESIGN.md` returned `none`.
+The user said the previous result resembled the supplied reference too closely, so
+that visual language was discarded. `DESIGN.md` was rewritten around a project-owned
+operational direction: graphite `#0C1114`, two darker surface steps, mint `#62D5B0`
+as the single accent, Fira Sans / FiraCode Mono, a permanent left index rail and a
+horizontal **signal trace** replacing the earlier gauge and vertical spine. No
+paper ground, cobalt, oversized headline, framed specimen, corner ticks, numbered
+index or navy link footer remains. A trace search returned `none`.
 
-The console was rebuilt around those tokens: oversized hero type with a verdict
-instrument figure, a numbered checks index, framed preflight specimen, and a dark
-navy footer. The CLI adapter, form IDs and all rules stayed unchanged. Captures
-were re-reviewed at 1440x900, 768x1024 and 375x812 with no horizontal overflow.
-Observed again: empty-field validation, healthy `TRUSTWORTHY` demo, preflight
-`NOT ON TRACK`, original button labels after completion, and reduced motion
-(reveal opacity 1, progress animation `none`). One defect in this pass was fixed
-and re-observed: the section description fell into the narrow index column
-because it lacked `grid-column: 2`.
+The CLI adapter, form IDs and all rules stayed unchanged. Captures were reviewed at
+1440x900, 768x1024 and 375x812 with no horizontal overflow. Observed again:
+empty-field validation, healthy `TRUSTWORTHY` demo with the signal marker moving to
+the third segment (transform `403px`), preflight `NOT ON TRACK`, original button
+labels after completion, and reduced motion (reveal opacity 1, progress animation
+`none`). One defect in this pass was fixed and re-measured: the overview trace
+label overflowed an 8px rail; it now has a 30px rail with centered labels.
 
 ## Not verified here
 
