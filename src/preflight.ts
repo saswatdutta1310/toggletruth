@@ -15,9 +15,17 @@ export interface PreflightResult {
 
 export function preflight(input: PreflightInput): PreflightResult {
   const { baseline, mde, trafficPerDay, daysUntil } = input;
-  if (baseline <= 0 || baseline >= 1 || mde <= 0 || trafficPerDay <= 0) {
+  if (
+    baseline <= 0 ||
+    baseline >= 1 ||
+    mde <= 0 ||
+    mde >= 1 ||
+    trafficPerDay <= 0 ||
+    daysUntil <= 0 ||
+    !Number.isFinite(trafficPerDay)
+  ) {
     throw new Error(
-      "baseline must be between 0 and 1, mde and trafficPerDay must be positive",
+      "baseline and mde must be between 0 and 1; trafficPerDay and daysUntil must be positive",
     );
   }
 

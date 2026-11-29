@@ -177,7 +177,7 @@ export function srmPValue(
   const total = observed.reduce((sum, count) => sum + count, 0);
   // Flagsmith only warns on SRM once an environment has at least 100
   // identities; below that a split is noise, not evidence of a broken test.
-  if (observed.length < 2 || total < 100 || expectedShares.some((share) => share <= 0)) {
+  if (observed.length < 2 || total < 100) {
     return null;
   }
 

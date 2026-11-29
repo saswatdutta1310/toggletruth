@@ -58,6 +58,12 @@ test("--min-lift rejects a statistically real but too-small lift", async () => {
   assert.match(result.stdout, /shipping threshold/);
 });
 
+test("preflight rejects invalid inputs instead of claiming a plan", async () => {
+  const result = await run(["preflight", "--mde", "1"]);
+  assert.equal(result.exitCode, 2);
+  assert.match(result.stdout, /between 0 and 1/);
+});
+
 test("exposures demo reports per-variant counts and exclusions", async () => {
   const result = await run(["exposures", "--demo"]);
   assert.equal(result.exitCode, 0);

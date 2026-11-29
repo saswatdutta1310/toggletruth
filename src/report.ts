@@ -67,7 +67,7 @@ export function renderExposures(report: ExposureReport): string {
   lines.push(`  excluded identities : ${report.excluded}`);
   lines.push(`  time buckets        : ${report.buckets}`);
   lines.push(
-    "  Upstream quarantines identities exposed to more than one variant; a nonzero count makes the result INVALID.",
+    "  Upstream quarantines identities exposed to more than one variant; a small share is normal, a growing share makes check return INVALID.",
   );
   return lines.join("\n");
 }
