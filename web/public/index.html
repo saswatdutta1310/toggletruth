@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="ToggleTruth is a local console for auditing self-hosted Flagsmith experiment results."
+    />
+    <title>ToggleTruth — experiment integrity console</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script>document.documentElement.classList.add("js");</script>
+  </head>
+  <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#top" aria-label="ToggleTruth, back to top">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 3v18M17 3v18" stroke="currentColor" stroke-width="1.5" />
+            <path d="M7 8h10M7 16h10" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="7" cy="8" r="2.2" fill="#12100E" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="17" cy="16" r="2.2" fill="#E8A33D" stroke="#E8A33D" stroke-width="1.5" />
+          </svg>
+          <span>ToggleTruth</span>
+        </a>
+        <div class="topbar-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="config-state">Reading local configuration…</span>
+        </div>
+        <nav aria-label="Sections">
+          <a href="#workbench">Workbench</a>
+          <a href="#method">Method</a>
+          <a href="#demo">Demo</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="intro reveal" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="kicker">Experiment integrity, locally</p>
+          <h1 id="page-title">Know whether a result deserves a decision.</h1>
+          <p class="lede">
+            ToggleTruth reads a Flagsmith experiment's results and exposures, checks
+            the failures that quietly invalidate a test, and returns one of three
+            answers: trustworthy, inconclusive, or invalid.
+          </p>
+        </div>
+        <dl class="intro-facts">
+          <div><dt>Source</dt><dd>Your own Flagsmith</dd></div>
+          <div><dt>Access</dt><dd>Read-only</dd></div>
+          <div><dt>Token</dt><dd>Never stored</dd></div>
+        </dl>
+      </section>
+
+      <div class="workspace" id="workbench">
+        <div class="audit-column">
+          <form class="panel reveal" id="audit-form" novalidate>
+            <div class="panel-head">
+              <h2>Connection</h2>
+              <p>Used for this request only.</p>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="api-url">Flagsmith API URL</label>
+                <input id="api-url" name="api-url" type="url" inputmode="url" autocomplete="off" placeholder="http://127.0.0.1:8000" aria-describedby="api-url-help" />
+                <p class="help" id="api-url-help">Leave blank to use FLAGSMITH_API_URL from the server.</p>
+              </div>
+              <div class="field">
+                <label for="environment">Environment key <span aria-hidden="true">*</span></label>
+                <input id="environment" name="environment" type="text" autocomplete="off" spellcheck="false" required aria-describedby="environment-error" />
+                <p class="error-text" id="environment-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="experiment">Experiment ID <span aria-hidden="true">*</span></label>
+                <input id="experiment" name="experiment" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="experiment-error" />
+                <p class="error-text" id="experiment-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="token">Master API token</label>
+                <input id="token" name="token" type="password" autocomplete="off" aria-describedby="token-help" />
+                <p class="help" id="token-help">Optional. Sent in this request; not written to disk or shown again.</p>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="submit" data-action="check">Run check</button>
+              <button class="btn btn-secondary" type="submit" data-action="exposures">View exposures</button>
+              <p class="actions-note">Requires environment and experiment ID.</p>
+            </div>
+          </form>
+
+          <section class="result-shell reveal" aria-labelledby="result-title">
+            <div class="verdict-spine" aria-hidden="true">
+              <span class="spine-label">Invalid</span>
+              <span class="spine-label">Inconclusive</span>
+              <span class="spine-label">Trustworthy</span>
+            </div>
+            <div class="result-body">
+              <div class="panel-head result-head">
+                <div>
+                  <h2 id="result-title">Result</h2>
+                  <p id="result-subtitle">No audit has run in this session.</p>
+                </div>
+                <code class="result-tag" id="result-tag">idle</code>
+              </div>
+              <p class="live-message" id="live-message" role="status" aria-live="polite"></p>
+              <div id="result-content" class="result-content">
+                <div class="empty-state">
+                  <p>Run a check against an experiment, or use the deterministic demo below.</p>
+                  <button class="btn btn-secondary" type="button" data-demo="fixed">Load a healthy example</button>
+                </div>
+              </div>
+              <details class="raw-output" id="raw-output" hidden>
+                <summary>CLI output <span class="raw-label" id="raw-label">text</span></summary>
+                <div class="code-wrap">
+                  <pre><code id="raw-code"></code></pre>
+                  <button class="copy-btn" type="button" id="copy-raw">Copy</button>
+                </div>
+              </details>
+            </div>
+          </section>
+        </div>
+
+        <aside class="method-column" id="method">
+          <section class="panel reveal" aria-labelledby="preflight-title">
+            <div class="panel-head">
+              <h2 id="preflight-title">Before you start</h2>
+              <p>Estimate the traffic a result needs.</p>
+            </div>
+            <form id="preflight-form" novalidate>
+              <div class="field-grid compact">
+                <div class="field">
+                  <label for="baseline">Baseline rate (%)</label>
+                  <input id="baseline" type="number" min="0.1" max="99" step="0.1" value="5" />
+                </div>
+                <div class="field">
+                  <label for="mde">Minimum lift (%)</label>
+                  <input id="mde" type="number" min="0.1" max="99" step="0.1" value="10" />
+                </div>
+                <div class="field">
+                  <label for="traffic">Visitors per day</label>
+                  <input id="traffic" type="number" min="1" step="1" value="400" />
+                </div>
+                <div class="field">
+                  <label for="days-until">Days available</label>
+                  <input id="days-until" type="number" min="1" step="1" value="2" />
+                </div>
+              </div>
+              <p class="error-text" id="preflight-error" hidden></p>
+              <button class="btn btn-secondary btn-full" type="submit">Estimate traffic</button>
+            </form>
+            <div id="preflight-result" class="preflight-result" role="status" aria-live="polite"></div>
+          </section>
+
+          <section class="panel reveal" aria-labelledby="checks-title">
+            <div class="panel-head">
+              <h2 id="checks-title">What the check reads</h2>
+              <p>Four ways an experiment can lie.</p>
+            </div>
+            <ol class="check-list">
+              <li><span class="check-index">01</span><div><strong>Freshness</strong><p>Stale results or a failed refresh never become a verdict.</p></div></li>
+              <li><span class="check-index">02</span><div><strong>Split</strong><p>Sample ratio mismatch is recomputed and cross-checked upstream.</p></div></li>
+              <li><span class="check-index">03</span><div><strong>Quarantine</strong><p>A small share is normal; a growing share invalidates the result.</p></div></li>
+              <li><span class="check-index">04</span><div><strong>Interval</strong><p>Lift alone is not a decision; the interval and expected loss matter.</p></div></li>
+            </ol>
+          </section>
+        </aside>
+      </div>
+
+      <section class="demo-strip reveal" id="demo" aria-labelledby="demo-title">
+        <div>
+          <h2 id="demo-title">No instance nearby?</h2>
+          <p>The same audit runs on deterministic fixtures. No network, no token.</p>
+        </div>
+        <div class="demo-actions">
+          <button class="btn btn-secondary" type="button" data-demo="broken">Audit broken experiment</button>
+          <button class="btn btn-secondary" type="button" data-demo="fixed">Audit healthy experiment</button>
+          <button class="btn btn-secondary" type="button" data-demo="exposures">Inspect exposures</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>ToggleTruth — independent verification for Flagsmith experiments.</span>
+      <span><a href="https://github.com/saswatdutta1310/toggletruth">Repository</a> · Local console</span>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

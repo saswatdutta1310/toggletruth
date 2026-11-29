@@ -10,6 +10,9 @@
     "dist",
     "!dist/*.test.js",
     "!dist/*.test.d.ts",
+    "web",
+    "!web/*.test.js",
+    "DESIGN.md",
     "README.md",
     "LICENSE",
     "DISCLOSURE.md",
@@ -19,7 +22,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test dist/*.test.js",
+    "test": "node --test dist/*.test.js web/*.test.js",
+    "ui": "npm run build && node web/server.js",
     "demo": "bash demo.sh",
     "check": "npm run typecheck && npm run build && npm test"
   },
