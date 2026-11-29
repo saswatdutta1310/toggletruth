@@ -18,6 +18,9 @@ research behind it, see [docs/MULTI-TRACK-STRATEGY.md](docs/MULTI-TRACK-STRATEGY
 - A minimal Track 01 app lives in [`examples/ab-test-app`](examples/ab-test-app/README.md)
 
   and runs one real experiment so the same repo can also be entered in that track.
+- A Track 04 Agent Skill lives in [`skills/toggletruth-experiment-audit`](skills/toggletruth-experiment-audit/SKILL.md)
+
+  and takes an agent from audit to approval-gated rollout.
 
 The verdict is based on checks that upstream Flagsmith itself implements:
 

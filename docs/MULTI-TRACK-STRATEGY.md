@@ -15,6 +15,7 @@ The rules do **not** state whether prize amounts stack. That is a retrieval gap:
 | 01 — Test Something Real | clear hypothesis, both versions behind a flag, metric from real events, results you can explain; simulated traffic is fine[8][3] | **Now covered.** `examples/ab-test-app` runs one multivariate flag, a stable visitor id, one conversion event and a seeded traffic script. The live run must be done on your own instance. |
 | 02 — AI Agents and Feature Flags | CLI/API/MCP, time actually saved, **a human approves changes**, clear output[8][3] | **Covered.** The tool uses the management API and CLI-style commands, and `propose` emits commands only after an explicit `--approve`. |
 | 03 — Build on Open Source Flagsmith | self-hosted Flagsmith, integrations/plugins, developer tooling, easy for others to reuse[8][3] | **Strong.** Self-host-first CLI, zero runtime deps, README, GitHub Action, deterministic demo. |
+| 04 — Flagsmith Agent Skills | complete job, token efficiency, creative CLI use, production safety[8] | **Bonus covered.** `skills/toggletruth-experiment-audit` follows the published spec and gates rollout on human approval. |
 
 The shared scorecard applies in every track: use of Flagsmith, impact, creativity, demo video — and the demo video is explicitly a quarter of the score.[3][8]
 
@@ -32,11 +33,11 @@ Other grounded constraints worth encoding: exposures are deduplicated per identi
 
 ## Plan for the remaining hours
 
-1. Fix the three correctness defects, each test-first and as its own commit.
-2. Add `toggletruth propose`: reads a feature request, proposes flag/variation/metric plus the exact CLI commands, and emits executable commands only after an explicit `--approve` from a human. This makes the human-approval criterion visible in the video.[8][3]
+1. **Done.** The three correctness defects were fixed in separate commits.
+2. **Done.** `toggletruth propose` reads a feature request, proposes flag/variation/metric plus CLI commands, and emits them only after an explicit `--approve` from a human. This makes the human-approval criterion visible in the video.[8][3]
 3. **Done.** `examples/ab-test-app` contains a minimal multivariate flag, stable anonymous
    visitor id, one conversion event and a seeded traffic script — the Track 01 loop.[4][11][15]
-4. Keep the Track 03 README and GitHub Action as the reuse story. Record the demo video before the last hour.[3]
+4. **Done.** The Track 03 README and GitHub Action are the reuse story, and a Track 04 Agent Skill covers the full audit-to-approval workflow. Record the demo video before the last hour.[3]
 
 ## Scope discipline
 
