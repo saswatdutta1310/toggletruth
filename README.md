@@ -10,6 +10,7 @@ independently, and returns a verdict you can put in a CI gate.
 Submitting to Toggle Wars? See [SUBMISSION.md](SUBMISSION.md) for the required action,
 demo script and submission checklist. For the multi-track decision and the resource
 research behind it, see [docs/MULTI-TRACK-STRATEGY.md](docs/MULTI-TRACK-STRATEGY.md).
+Clean-clone evidence is in [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## What it does
 
