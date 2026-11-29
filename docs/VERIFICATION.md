@@ -34,6 +34,12 @@ Three most recent runs on `main`, all with conclusion `success`:
 No token-shaped literals or private-key headers in tracked source (excluding
 `node_modules`, `dist` and `.git`).
 
+## Package contents
+
+`npm pack --dry-run` after packaging exclusions: 24 files, 16.9 kB, and no compiled
+test files in the tarball. The published surface is the CLI, its types, README,
+LICENSE, DISCLOSURE, demo script and GitHub Action.
+
 ## Not verified here
 
 - A live self-hosted Flagsmith instance: Docker is unavailable in this environment.
