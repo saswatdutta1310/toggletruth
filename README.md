@@ -173,8 +173,6 @@ Remove Flagsmith and the tool has nothing to audit.
 - This is a gate, not a replacement for reading the result. An interval crossing zero
   stays inconclusive no matter how green the dashboard looks.
 
-See `DISCLOSURE.md` for scope, data handling and AI-ass disclosure.
-
 ## Development
 
 ```bash
