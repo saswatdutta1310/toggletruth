@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FlagsmithClient, adaptPayload, unwrapResults, resultsMetadata, configuredShares, unwrapExposures, adaptExposures, type FetchLike } from "./client.js";
+import { FlagsmithClient, adaptPayload, unwrapResults, resultsMetadata, configuredShares, experimentFeatureName, unwrapExposures, adaptExposures, type FetchLike } from "./client.js";
 
 test("client builds the management API URL and sends the token header", async () => {
   let seenUrl = "";
@@ -133,6 +133,14 @@ test("adaptPayload accepts upstream ResultsSummary with metrics and sum_squares"
   assert.equal(input.variants[0].sumSquares, 100);
   assert.equal(input.variants[1].name, "outcome_first");
   assert.equal(input.upstreamSrm, 1);
+});
+
+test("experimentFeatureName reads the flag name from experiment detail", () => {
+  assert.equal(
+    experimentFeatureName({ feature: { name: "invite_cta" } }),
+    "invite_cta",
+  );
+  assert.equal(experimentFeatureName({}), undefined);
 });
 
 test("adaptPayload reads a results payload and fails loudly on an unknown shape", () => {

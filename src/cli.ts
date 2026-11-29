@@ -1,4 +1,4 @@
-import { FlagsmithClient, adaptPayload, unwrapResults, resultsMetadata, configuredShares, unwrapExposures, adaptExposures } from "./client.js";
+import { FlagsmithClient, adaptPayload, unwrapResults, resultsMetadata, configuredShares, experimentFeatureName, unwrapExposures, adaptExposures } from "./client.js";
 import { brokenExperiment, fixedExperiment, exposuresPayload } from "./demo.js";
 import { preflight, type PreflightInput } from "./preflight.js";
 import { propose } from "./propose.js";
@@ -115,10 +115,11 @@ async function runCheck(flags: Flags): Promise<CliResult> {
     const metadata = resultsMetadata(response);
     if (metadata.asOf) input.asOf = metadata.asOf;
     if (metadata.lastErrorAt) input.lastErrorAt = metadata.lastErrorAt;
+    const detail = await client.experiment(environment, experiment);
+    const flagName = experimentFeatureName(detail);
+    if (flagName) input.featureName = flagName;
     if (flags["auto-shares"] && !stringValue(flags, "expected-shares")) {
-      autoShares = configuredShares(
-        await client.experiment(environment, experiment),
-      );
+      autoShares = configuredShares(detail);
     }
   }
 

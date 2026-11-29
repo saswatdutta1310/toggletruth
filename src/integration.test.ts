@@ -44,6 +44,7 @@ test("live check unwraps the real response envelope and reads configured weights
       response.end(
         JSON.stringify({
           feature: {
+            name: "invite_cta",
             multivariate_options: [
               { default_percentage_allocation: 50 },
               { default_percentage_allocation: 50 },
@@ -74,9 +75,13 @@ test("live check unwraps the real response envelope and reads configured weights
       "--json",
       "--auto-shares",
     ]);
-    const parsed = JSON.parse(result.stdout) as { verdict: string };
+    const parsed = JSON.parse(result.stdout) as {
+      verdict: string;
+      featureName: string;
+    };
     assert.equal(result.exitCode, 0);
     assert.equal(parsed.verdict, "TRUSTWORTHY");
+    assert.equal(parsed.featureName, "invite_cta");
     assert.ok(seen.some((url) => url.endsWith("/results/")));
     assert.ok(seen.some((url) => url.endsWith("/experiments/7/")));
     assert.ok(auth.every((value) => value === "Token test-token"));

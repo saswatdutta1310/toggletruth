@@ -63,6 +63,12 @@ export function unwrapResults(response: unknown): unknown {
   return response;
 }
 
+export function experimentFeatureName(response: unknown): string | undefined {
+  const root = asRecord(response);
+  const feature = root ? asRecord(root.feature) : null;
+  return typeof feature?.name === "string" ? feature.name : undefined;
+}
+
 export interface ResultsMetadata {
   asOf?: string;
   lastErrorAt?: string;
