@@ -23,6 +23,28 @@ test("explicit CLI flags override environment credentials", () => {
   assert.equal(connection.token, "flag-token");
 });
 
+test("propose requires explicit human approval before emitting commands", async () => {
+  const proposed = await run([
+    "propose",
+    "--request",
+    "Test two pricing headlines on the pricing page",
+  ]);
+  assert.equal(proposed.exitCode, 0);
+  assert.match(proposed.stdout, /PROPOSAL/);
+  assert.match(proposed.stdout, /APPROVAL REQUIRED/);
+  assert.doesNotMatch(proposed.stdout, /APPROVED/);
+
+  const approved = await run([
+    "propose",
+    "--request",
+    "Test two pricing headlines on the pricing page",
+    "--approve",
+  ]);
+  assert.equal(approved.exitCode, 0);
+  assert.match(approved.stdout, /APPROVED/);
+  assert.match(approved.stdout, /flagsmith/);
+});
+
 test("exposures demo reports per-variant counts and exclusions", async () => {
   const result = await run(["exposures", "--demo"]);
   assert.equal(result.exitCode, 0);

@@ -1,7 +1,8 @@
 import { FlagsmithClient, adaptPayload, unwrapResults, resultsMetadata, configuredShares, unwrapExposures, adaptExposures } from "./client.js";
 import { brokenExperiment, fixedExperiment, exposuresPayload } from "./demo.js";
 import { preflight, type PreflightInput } from "./preflight.js";
-import { renderExposures, renderJson, renderPreflight, renderText } from "./report.js";
+import { propose } from "./propose.js";
+import { renderExposures, renderJson, renderPreflight, renderProposal, renderText } from "./report.js";
 import { audit, type AuditInput } from "./verdict.js";
 
 export interface CliResult {
@@ -53,6 +54,7 @@ const HELP = [
   "Commands:",
   "  check     audit an experiment",
   "  exposures report per-variant exposure counts and exclusions",
+  "  propose   turn a feature request into a gated experiment proposal",
   "  preflight estimate traffic needed before an experiment",
   "",
   "check options:",
@@ -135,6 +137,31 @@ async function runCheck(flags: Flags): Promise<CliResult> {
   };
 }
 
+function runPropose(flags: Flags): CliResult {
+  try {
+    const proposal = propose(
+      {
+        request: stringValue(flags, "request"),
+        flag: stringValue(flags, "flag") || undefined,
+        metric: stringValue(flags, "metric") || undefined,
+        variant: stringValue(flags, "variant") || undefined,
+      },
+      Boolean(flags.approve),
+    );
+    return {
+      exitCode: 0,
+      stdout: flags.json
+        ? JSON.stringify(proposal, null, 2)
+        : renderProposal(proposal),
+    };
+  } catch (error) {
+    return {
+      exitCode: 2,
+      stdout: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
 async function runExposures(flags: Flags): Promise<CliResult> {
   let payload: unknown;
   if (flags.demo) {
@@ -187,6 +214,7 @@ export async function run(argv: string[]): Promise<CliResult> {
   const flags = parseFlags(argv.slice(1));
   try {
     if (command === "check") return await runCheck(flags);
+    if (command === "propose") return runPropose(flags);
     if (command === "exposures") return await runExposures(flags);
     if (command === "preflight") return runPreflight(flags);
     return { exitCode: 0, stdout: HELP };

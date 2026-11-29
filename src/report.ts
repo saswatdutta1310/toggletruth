@@ -1,4 +1,5 @@
 import { formatP, type AuditResult } from "./verdict.js";
+import type { Proposal } from "./propose.js";
 import type { ExposureReport } from "./client.js";
 import type { PreflightInput, PreflightResult } from "./preflight.js";
 
@@ -29,6 +30,24 @@ export function renderText(result: AuditResult): string {
 
 export function renderJson(result: AuditResult): string {
   return JSON.stringify(result, null, 2);
+}
+
+export function renderProposal(proposal: Proposal): string {
+  const lines = [
+    "PROPOSAL",
+    `  hypothesis : ${proposal.hypothesis}`,
+    `  flag       : ${proposal.flag} (${proposal.control} vs ${proposal.variant})`,
+    `  metric     : ${proposal.metric}`,
+    `  rollout    : ${proposal.rollout}`,
+    "",
+    "  Suggested steps (nothing has been executed):",
+    ...proposal.commands.map((command) => `    ${command}`),
+    "",
+    proposal.approved
+      ? "APPROVED by a human — run these commands on your own machine."
+      : "APPROVAL REQUIRED — re-run with --approve after reviewing the plan.",
+  ];
+  return lines.join("\n");
 }
 
 export function renderExposures(report: ExposureReport): string {
