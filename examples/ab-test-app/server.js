@@ -1,4 +1,4 @@
-import { createFlagsmithInstance } from "@flagsmith/flagsmith";
+import { Flagsmith } from "@flagsmith/nodejs";
 import { createApp } from "./app.js";
 
 const apiUrl = process.env.FLAGSMITH_API_URL ?? "http://localhost:8000";
@@ -12,18 +12,25 @@ if (!environmentKey) {
   process.exit(1);
 }
 
-/** One identified client per visitor; a fresh instance avoids shared state. */
+/** One identified client per visitor; the Node SDK avoids browser-only APIs. */
 async function createClient(visitor) {
-  const flagsmith = createFlagsmithInstance();
-  await flagsmith.init({
-    environmentID: environmentKey,
+  const client = new Flagsmith({
+    environmentKey,
+    apiUrl: `${apiUrl}/api/v1/`,
     enableEvents: true,
-    // Self-hosted only: point the SDK at your own API and event ingestion.
-    api: `${apiUrl}/api/v1/`,
     eventProcessorConfig: { eventsApiUrl: `${apiUrl}/api/` },
   });
-  await flagsmith.identify(visitor);
-  return flagsmith;
+  return {
+    getExperimentFlag: async (name) => {
+      const flag = await client.getExperimentFlag(name, visitor);
+      // The SDK records the exposure asynchronously after the flag fetch;
+      // give it time to be buffered before the response returns.
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return flag;
+    },
+    trackEvent: (event) => client.trackEvent(event, { identifier: visitor }),
+    flushEvents: () => client.flushEvents(),
+  };
 }
 
 createApp({ createClient, flagName, eventName }).listen(port, () => {

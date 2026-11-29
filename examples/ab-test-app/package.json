@@ -10,6 +10,7 @@
     "test": "node --test *.test.js"
   },
   "dependencies": {
-    "@flagsmith/flagsmith": "^12.4.0"
+    "@flagsmith/flagsmith": "^12.4.0",
+    "@flagsmith/nodejs": "^9.5.0"
   }
 }
