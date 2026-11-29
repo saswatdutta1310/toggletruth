@@ -37,7 +37,7 @@ No token-shaped literals or private-key headers in tracked source (excluding
 
 ## Package contents
 
-`npm pack --dry-run` after packaging exclusions: 29 files, 32.8 kB, and no compiled
+`npm pack --dry-run` after packaging exclusions: 29 files, 34.6 kB, and no compiled
 test files in the tarball. The published surface is the CLI, its types, the web
 console, DESIGN.md, README, LICENSE, DISCLOSURE, demo script and GitHub Action.
 
@@ -85,6 +85,25 @@ emulated: reveal opacity was 1 and the scroll-progress animation was `none`.
 Two defects found in this pass were fixed and re-observed: the preflight form sent
 percentages instead of fractions, and the pending label was cached as the button's
 original text. The header was also changed from translucent to solid.
+
+## Reference-driven redesign (observed 2026-11-29 17:10 IST)
+
+A user-supplied portfolio reference was opened in a browser and its runtime tokens
+were extracted into `DESIGN.md`: paper `#F1EEE6`, ink `#101312`, cobalt `#2548D8`,
+heavy grotesque display with tight tracking, mono micro-labels, hairline rules,
+numbered index rows, framed specimen panels and a dark closing band. No reference
+name, artwork, portrait, section names or copy entered the product. A trace search
+outside `DESIGN.md` returned `none`.
+
+The console was rebuilt around those tokens: oversized hero type with a verdict
+instrument figure, a numbered checks index, framed preflight specimen, and a dark
+navy footer. The CLI adapter, form IDs and all rules stayed unchanged. Captures
+were re-reviewed at 1440x900, 768x1024 and 375x812 with no horizontal overflow.
+Observed again: empty-field validation, healthy `TRUSTWORTHY` demo, preflight
+`NOT ON TRACK`, original button labels after completion, and reduced motion
+(reveal opacity 1, progress animation `none`). One defect in this pass was fixed
+and re-observed: the section description fell into the narrow index column
+because it lacked `grid-column: 2`.
 
 ## Not verified here
 
