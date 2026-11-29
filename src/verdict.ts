@@ -89,6 +89,20 @@ export function audit(input: AuditInput): AuditResult {
     return { ...base, verdict: "INCONCLUSIVE", exitCode: 2, reasons: freshness };
   }
 
+  const collecting = variants.filter(
+    (variant) => variant.n < 50 || variant.sum < 5,
+  );
+  if (collecting.length > 0) {
+    return {
+      ...base,
+      verdict: "INCONCLUSIVE",
+      exitCode: 2,
+      reasons: [
+        `Collecting data: ${collecting.map((variant) => variant.name).join(", ")} is below 50 identities or 5 conversions, the same threshold Flagsmith uses.`,
+      ],
+    };
+  }
+
   if (srm !== null && srm < SRM_THRESHOLD) {
     reasons.push(
       `Sample ratio mismatch: p=${formatP(srm)} (threshold ${SRM_THRESHOLD}). The traffic split does not match the configured weights.`,

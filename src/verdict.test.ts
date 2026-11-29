@@ -59,6 +59,19 @@ test("one quarantined identity is normal and does not invalidate", () => {
   assert.equal(result.verdict, "TRUSTWORTHY");
 });
 
+test("small samples report Collecting data instead of a verdict", () => {
+  const result = audit({
+    featureName: "tiny",
+    quarantined: 0,
+    variants: [
+      { name: "control", n: 20, sum: 2, sumSquares: 2 },
+      { name: "treatment", n: 20, sum: 3, sumSquares: 3 },
+    ],
+  });
+  assert.equal(result.verdict, "INCONCLUSIVE");
+  assert.ok(result.reasons.some((reason) => reason.includes("Collecting data")));
+});
+
 test("a growing quarantined share invalidates an otherwise clean experiment", () => {
   const result = audit({ ...fixedExperiment, quarantined: 500 });
   assert.equal(result.verdict, "INVALID");
